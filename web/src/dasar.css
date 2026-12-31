@@ -1,0 +1,17 @@
+@import '@fontsource/titillium-web/latin-400.css';
+@import '@fontsource/titillium-web/latin-600.css';
+@import '@fontsource/titillium-web/latin-700.css';
+@import '@fontsource/titillium-web/latin-ext-400.css';
+@import '@fontsource/titillium-web/latin-ext-600.css';
+@import '@fontsource/titillium-web/latin-ext-700.css';
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #akar { height: 100%; margin: 0; }
+body { font: 400 1rem/1.35 'Titillium Web', sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p, dl, dd { margin: 0; font-weight: inherit; font-size: inherit; }
+canvas { display: block; }
+:focus-visible { outline: 2.5px solid var(--tinta); outline-offset: 2px; box-shadow: 0 0 0 2px var(--kertas); z-index: 2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+p { text-wrap: pretty; }

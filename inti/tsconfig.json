@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023"], "types": [],
+    "module": "ESNext", "moduleResolution": "bundler", "resolveJsonModule": true,
+    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
+    "strict": true, "noUncheckedIndexedAccess": true, "noEmit": true, "skipLibCheck": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["uji"]
+}

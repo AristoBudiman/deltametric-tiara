@@ -1,0 +1,22 @@
+# Paket dan hasil bangun
+node_modules/
+dist/
+/rilis/
+/uji/sementara/
+
+# Data dan setelan milik pemakai
+/data/
+.env
+*.log
+/aset/logo-tim/
+/aset/mentah/
+
+# Rekaman siaran F1 tidak boleh disebarkan; uji yang memakainya dilewati bila tidak ada
+/uji/rekaman/
+
+# Catatan kerja dan alat bantu, hanya di laptop
+/catatan-kerja/
+.claude/
+.impeccable/
+CLAUDE.md
+AGENTS.md

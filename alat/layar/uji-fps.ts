@@ -1,0 +1,10 @@
+/** fps layar sesi saat biasa, lensa menyala dan digerakkan, serta kamera mengikuti. Satu per satu supaya tidak berebut GPU. Pakai: node alat/layar/uji-fps.ts */
+import { chromium, type Page } from 'playwright-core';
+const b = await chromium.launch({ channel: 'msedge', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--disable-frame-rate-limit', '--disable-gpu-vsync'] }); let buruk = 0;
+const ukur = (p: Page) => p.evaluate(() => new Promise<{ fps: number; p95: number }>((r) => { const d: number[] = []; let l = performance.now(); const t0 = l, f = (t: number) => { d.push(t - l); l = t; if (t - t0 > 2200) { d.sort((a, z) => a - z); r({ fps: Math.round((d.length * 1000) / (t - t0)), p95: Math.round(d[Math.floor(d.length * 0.95)]! * 10) / 10 }); } else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+for (const [w, h] of [[1366, 768], [2560, 1440], [390, 844]] as const) {
+  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1 }); await p.goto('http://localhost:5290/?menit=62&pilih=44'); await p.waitForSelector('.maket canvas'); await p.waitForTimeout(1800); const biasa = await ukur(p);
+  await p.getByRole('button', { name: 'Lensa', exact: true }).click(); await p.getByRole('button', { name: 'Mini-sektor', exact: true }).first().click(); const k = (await p.locator('.maket').boundingBox())!; let jalan = true; const gerak = (async () => { for (let i = 0; jalan; i++) await p.mouse.move(k.x + k.width * (0.5 + 0.3 * Math.sin(i / 9)), k.y + k.height * (0.5 + 0.2 * Math.cos(i / 7))); })(); await p.waitForTimeout(500); const lensa = await ukur(p); jalan = false; await gerak;
+  await p.getByRole('button', { name: 'Lensa', exact: true }).click(); await p.getByRole('button', { name: /^Ikuti/ }).click(); await p.waitForTimeout(1500); const ikuti = await ukur(p); if (Math.min(biasa.fps, lensa.fps, ikuti.fps) < 60) buruk++; console.log(`${w}x${h}`, JSON.stringify({ biasa, lensa, ikuti })); await p.close();
+}
+await b.close(); process.exit(buruk ? 1 : 0);

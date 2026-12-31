@@ -1,0 +1,90 @@
+{
+  "bawaan": "delta",
+  "catatan": "aksen = warna kuat; dasar = kepala layar dan latar ikon; pendamping = dipakai hemat",
+  "tema": [
+    {
+      "kunci": "delta",
+      "nama": "DeltaMetric",
+      "aksen": "#d2f53c",
+      "dasar": "#15171c",
+      "pendamping": "#ffffff"
+    },
+    {
+      "kunci": "mclaren",
+      "nama": "McLaren",
+      "aksen": "#ff8000",
+      "dasar": "#1b1b1d",
+      "pendamping": "#47c7fc"
+    },
+    {
+      "kunci": "ferrari",
+      "nama": "Ferrari",
+      "aksen": "#e8112d",
+      "dasar": "#3d0410",
+      "pendamping": "#ffe94a"
+    },
+    {
+      "kunci": "mercedes",
+      "nama": "Mercedes",
+      "aksen": "#00d7b6",
+      "dasar": "#0a1d1c",
+      "pendamping": "#c8ccce"
+    },
+    {
+      "kunci": "redbull",
+      "nama": "Red Bull",
+      "aksen": "#ffc906",
+      "dasar": "#0c1b45",
+      "pendamping": "#e4002b"
+    },
+    {
+      "kunci": "racingbulls",
+      "nama": "Racing Bulls",
+      "aksen": "#6c98ff",
+      "dasar": "#101d4a",
+      "pendamping": "#ffffff"
+    },
+    {
+      "kunci": "aston",
+      "nama": "Aston Martin",
+      "aksen": "#2bb68a",
+      "dasar": "#04362f",
+      "pendamping": "#cedc00"
+    },
+    {
+      "kunci": "alpine",
+      "nama": "Alpine",
+      "aksen": "#00a1e8",
+      "dasar": "#0a1b33",
+      "pendamping": "#ff87bc"
+    },
+    {
+      "kunci": "williams",
+      "nama": "Williams",
+      "aksen": "#3d8bff",
+      "dasar": "#041e42",
+      "pendamping": "#ffffff"
+    },
+    {
+      "kunci": "haas",
+      "nama": "Haas",
+      "aksen": "#e10e2b",
+      "dasar": "#24272b",
+      "pendamping": "#c9ccd0"
+    },
+    {
+      "kunci": "audi",
+      "nama": "Audi",
+      "aksen": "#f50537",
+      "dasar": "#121416",
+      "pendamping": "#bfc5ca"
+    },
+    {
+      "kunci": "cadillac",
+      "nama": "Cadillac",
+      "aksen": "#c9a45c",
+      "dasar": "#0e0e10",
+      "pendamping": "#d9dbdd"
+    }
+  ]
+}

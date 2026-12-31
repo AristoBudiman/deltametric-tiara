@@ -1,0 +1,14 @@
+/** Team radio: siapa dan kapan. Suaranya hanya bisa diputar untuk sesi lama, yang alamat rekamannya terbuka. */
+import { useRef, useState } from 'react';
+import { daftar } from '../../../inti/gabung.ts';
+import { saatRC } from '../../../inti/pelanggaran.ts';
+import { usePilihan, useSiaran } from '../bersama/pakai.ts';
+import { TandaTim } from '../bersama/TandaTim.tsx';
+
+export function Radio() {
+  const s = useSiaran(), { pilih, ubah } = usePilihan(), [hanya, setHanya] = useState(false), [putar, setPutar] = useState(''), [gagal, setGagal] = useState(''), a = useRef<HTMLAudioElement>(null), semua = daftar(s.sesi.topik.TeamRadio?.Captures).map(([, x]) => ({ m: String(x?.RacingNumber ?? ''), t: Date.parse(/[Z+]/.test(String(x?.Utc)) ? x.Utc : `${x?.Utc}Z`), url: /^https:\/\/livetiming\.formula1\.com\/.+\.mp3$/.test(String(x?.Path)) ? String(x.Path) : null })), kode = s.baris.find((b) => b.nomor === pilih)?.kode;
+  const isi = semua.filter((x) => !hanya || x.m === pilih).reverse().slice(0, 80), lapPada = (t: number) => { const l = Object.values(s.sesi.catatan).flatMap((c) => c.lap).filter((l) => l.selesai <= t).reduce((n, l) => Math.max(n, l.no), 0); return s.sesi.topik.LapCount ? l + 1 : null; };
+  const main = (url: string) => { const e = a.current!; if (putar === url) { e.pause(); setPutar(''); return; } setGagal(''); e.src = url; setPutar(url); e.play().catch(() => { setPutar(''); setGagal('Rekaman ini tidak bisa diputar. Mungkin tidak ada internet, atau F1 sudah menutup berkasnya.'); }); };
+  return <section className="radio" aria-label="Team radio" data-gulir><div className="pilah" role="group" aria-label="Saring radio"><button aria-pressed={!hanya} onClick={() => setHanya(false)}>Semua<small>{semua.length || ''}</small></button><button aria-pressed={hanya} onClick={() => setHanya(true)}>{kode ?? 'Terpilih'}<small>{semua.filter((x) => x.m === pilih).length || ''}</small></button></div>
+    {gagal && <p role="alert">{gagal}</p>}{isi.length ? <ol>{isi.map((x, i) => { const b = s.baris.find((y) => y.nomor === x.m); return <li key={`${x.t}${x.m}${i}`}><span className="redup">{saatRC(s.sesi, { lap: lapPada(x.t), waktu: x.t })}</span><button className="radio-siapa" onClick={() => ubah(x.m)}>{b && <TandaTim nama={b.tim} warna={b.warna} />}<b>{b?.kode ?? x.m}</b></button>{x.url ? <button className="radio-putar" aria-pressed={putar === x.url} onClick={() => main(x.url!)}><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden><path d={putar === x.url ? 'M3 2h4v14H3zM11 2h4v14h-4z' : 'M4 1.5 16 9 4 16.5z'} fill="currentColor" /></svg>{putar === x.url ? 'Berhenti' : 'Dengar'}</button> : <span className="redup">Suara belum terbuka</span>}</li>; })}</ol> : <p className="redup">{hanya && semua.length ? `Belum ada radio ${kode}.` : 'Belum ada team radio di sesi ini.'}</p>}<audio ref={a} preload="none" onEnded={() => setPutar('')} /></section>;
+}
