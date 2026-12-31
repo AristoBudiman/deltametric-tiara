@@ -6,11 +6,9 @@
 
 <p align="center"><sub>oleh Tiara · <a href="README.en.md">In English</a></sub></p>
 
-<p align="center">
-  <a href="docs/media/DeltaMetric.mp4"><img src="docs/media/cuplikan.webp" width="800" alt="Cuplikan video DeltaMetric: jarak antar mobil, sirkuit 3D, dan lensa"></a>
-</p>
+https://github.com/user-attachments/assets/4f691605-874c-47a7-a645-6a5605234042
 
-<p align="center"><a href="docs/media/DeltaMetric.mp4"><b>▶ Tonton videonya</b></a>, 33 detik</p>
+<p align="center"><sub>Videonya tidak muncul? <a href="docs/media/DeltaMetric.mp4">Buka berkasnya di sini</a>.</sub></p>
 
 ## Seluruh balapan dalam satu layar
 

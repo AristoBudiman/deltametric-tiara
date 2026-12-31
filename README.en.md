@@ -6,11 +6,9 @@
 
 <p align="center"><sub>by Tiara · <a href="README.md">Bahasa Indonesia</a></sub></p>
 
-<p align="center">
-  <a href="docs/media/DeltaMetric.mp4"><img src="docs/media/cuplikan.webp" width="800" alt="DeltaMetric video preview: gaps between cars, the 3D track, and the lens"></a>
-</p>
+https://github.com/user-attachments/assets/4f691605-874c-47a7-a645-6a5605234042
 
-<p align="center"><a href="docs/media/DeltaMetric.mp4"><b>▶ Watch the video</b></a>, 33 seconds</p>
+<p align="center"><sub>Video not showing? <a href="docs/media/DeltaMetric.mp4">Open the file here</a>.</sub></p>
 
 ## The whole race on one screen
 
