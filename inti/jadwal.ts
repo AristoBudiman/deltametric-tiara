@@ -11,9 +11,10 @@ export function sesiBerikut<T extends SesiJadwal>(jadwal: readonly T[], kini: nu
 }
 
 /** Satu sesi di kalender, sejauh yang dibutuhkan layar. */
-export interface SesiKalender extends SesiJadwal { kunci: number; pertemuan: number; jenis: string; nama: string; tempat: string; negara: string; sirkuit: number; namaSirkuit: string; batal: boolean }
-interface SesiMentah { session_key: number; meeting_key: number; session_type: string; session_name: string; date_start: string; date_end: string; circuit_key: number; circuit_short_name: string; location: string; country_name?: string; is_cancelled?: boolean }
-export const keKalender = (s: SesiMentah): SesiKalender => ({ kunci: s.session_key, pertemuan: s.meeting_key, mulai: Date.parse(s.date_start), akhir: Date.parse(s.date_end), jenis: s.session_type, nama: s.session_name, tempat: s.location, negara: s.country_name ?? '', sirkuit: s.circuit_key, namaSirkuit: s.circuit_short_name, batal: !!s.is_cancelled });
+export interface SesiKalender extends SesiJadwal { kunci: number; pertemuan: number; jenis: string; nama: string; tempat: string; negara: string; sirkuit: number; namaSirkuit: string; batal: boolean; /** Waktu setempat dikurangi UTC, menit. */ selisih?: number }
+interface SesiMentah { session_key: number; meeting_key: number; session_type: string; session_name: string; date_start: string; date_end: string; circuit_key: number; circuit_short_name: string; location: string; country_name?: string; gmt_offset?: string; is_cancelled?: boolean }
+const menit = (x: string | undefined): number | undefined => { const m = /^([+-])?(\d+):(\d+)/.exec(x ?? ''); return m ? (Number(m[2]) * 60 + Number(m[3])) * (m[1] === '-' ? -1 : 1) : undefined; };
+export const keKalender = (s: SesiMentah): SesiKalender => ({ kunci: s.session_key, pertemuan: s.meeting_key, mulai: Date.parse(s.date_start), akhir: Date.parse(s.date_end), jenis: s.session_type, nama: s.session_name, tempat: s.location, negara: s.country_name ?? '', sirkuit: s.circuit_key, namaSirkuit: s.circuit_short_name, batal: !!s.is_cancelled, ...(menit(s.gmt_offset) === undefined ? {} : { selisih: menit(s.gmt_offset)! }) });
 
 export const raceUtama = (s: SesiKalender) => s.jenis === 'Race' && !/sprint/i.test(s.nama);
 /** Balapan utama terakhir yang sudah selesai. */

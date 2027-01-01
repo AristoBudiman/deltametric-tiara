@@ -11,12 +11,16 @@ import { gzipSync } from 'node:zlib';
 import { raceUtama, type SesiKalender } from '../../inti/jadwal.ts';
 import { Jolpica } from '../../inti/sumber/jolpica.ts';
 import { OpenF1 } from '../../inti/sumber/openf1.ts';
+import type { Halaman } from '../../inti/halaman.ts';
+import type { Musim } from '../../inti/musim.ts';
 import { Arsip } from '../../server/arsip.ts';
 import { pengunduh } from '../../server/unduh.ts';
+import { ambilBalapan, susunHalaman, tulisHalaman } from './halaman.ts';
 
-const akar = resolve(import.meta.dirname, '../..'), KE = join(akar, 'dist/vercel'), DATA = join(KE, 'data'), merek = JSON.parse(readFileSync(join(akar, 'aplikasi.json'), 'utf8')) as { nama: string; pendek: string };
+const akar = resolve(import.meta.dirname, '../..'), KE = join(akar, 'dist/vercel'), DATA = join(KE, 'data'), merek = JSON.parse(readFileSync(join(akar, 'aplikasi.json'), 'utf8')) as { nama: string; pendek: string; situs: string; kodeGoogle?: string; dukung?: string };
 const banyak = Number(process.argv.find((x) => x.startsWith('--replay='))?.slice(9) ?? 3), HARI = 86_400_000, kini = Date.now();
-if (!process.argv.includes('--tanpa-web')) { process.env.SEKTOR_WEB = '1'; const { build } = await import('vite'); await build({ configFile: join(akar, 'web/vite.config.ts'), logLevel: 'warn' }); }
+process.env.SEKTOR_WEB = '1'; const vite = await import('vite');
+if (!process.argv.includes('--tanpa-web')) { const { build } = vite; await build({ configFile: join(akar, 'web/vite.config.ts'), logLevel: 'warn' }); }
 // Logo milik pemakai tidak pernah ikut terbit.
 rmSync(join(KE, 'logo-tim'), { recursive: true, force: true }); rmSync(join(KE, 'mentah'), { recursive: true, force: true }); rmSync(DATA, { recursive: true, force: true }); mkdirSync(DATA, { recursive: true });
 
@@ -26,7 +30,7 @@ const tulis = (n: string, isi: string | Uint8Array) => { writeFileSync(join(DATA
 
 const th = new Date(kini).getUTCFullYear(), semua: SesiKalender[] = [];
 for (const t of [th - 1, th, th + 1]) { const j = await arsip.jadwal(t).catch((e) => { if (t === th + 1) return []; throw e; }); semua.push(...j); tulis(`jadwal-${t}.json`, JSON.stringify(j)); }
-for (const t of [th - 1, th]) tulis(`musim-${t}.json`, JSON.stringify(await jolpica.musim(t)));
+const musim: Musim[] = [], balapan = []; for (const t of [th - 1, th]) { const m = await jolpica.musim(t); musim.push(m); tulis(`musim-${t}.json`, JSON.stringify(m)); balapan.push(...await ambilBalapan(ambil, t)); }
 
 // Balapan utama terakhir. Yang datanya belum lengkap dilewati, bukan menggagalkan semuanya.
 const calon = semua.filter((s) => !s.batal && raceUtama(s) && s.akhir < kini - 3 * 3_600_000).sort((a, b) => b.mulai - a.mulai), jadi: number[] = [];
@@ -42,9 +46,14 @@ for (const s of calon) {
 if (!jadi.length) throw new Error('Tidak ada satu pun balapan yang bisa disimpan');
 tulis('daftar.json', JSON.stringify({ replay: jadi, dibuat: kini }));
 
-// Halaman: sesi dari tiga hari lalu sampai dua minggu ke depan ikut tertulis di dalamnya.
-const dekat = semua.filter((s) => s.akhir > kini - 3 * HARI && s.mulai < kini + 14 * HARI), html = join(KE, 'index.html'), isi = readFileSync(html, 'utf8');
-writeFileSync(html, isi.replace(/(<script type="application\/json" id="sesi">)[\s\S]*?(<\/script>)/, (_, a: string, b: string) => a + JSON.stringify(dekat).replaceAll('<', '\\u003c') + b));
-writeFileSync(join(KE, 'aplikasi.webmanifest'), JSON.stringify({ name: merek.nama, short_name: merek.pendek, lang: 'id', start_url: './', scope: './', display: 'standalone', background_color: '#15171c', theme_color: '#15171c', icons: [{ src: 'merek/ikon.png', sizes: '512x512', type: 'image/png' }, { src: 'merek/ikon-kecil.svg', sizes: 'any', type: 'image/svg+xml' }] }));
+// Sesi dari tiga hari lalu sampai dua minggu ke depan ikut tertulis di tiap halaman, supaya live tidak menunggu kalender.
+const dekat = semua.filter((s) => s.akhir > kini - 3 * HARI && s.mulai < kini + 14 * HARI), situs = merek.situs.replace(/\/$/, '');
+const pencetak = await vite.createServer({ configFile: join(akar, 'web/vite.config.ts'), logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+try {
+  const alat = await pencetak.ssrLoadModule('/src/web/cetak.tsx') as { cetak(h: Halaman, kini: number): string; warna(): string };
+  const jadiHalaman = susunHalaman({ kini, jadwal: semua, musim, balapan, replay: jadi }, situs), terbuka = tulisHalaman(KE, akar, jadiHalaman, alat, dekat, kini, { situs, kodeGoogle: merek.kodeGoogle ?? '', dukung: process.env.SEKTOR_TANPA_DUKUNGAN === '1' ? '' : merek.dukung ?? '' });
+  console.log(`${jadiHalaman.length + 2} halaman, ${terbuka.length} di sitemap`);
+} finally { await pencetak.close(); }
+writeFileSync(join(KE, 'aplikasi.webmanifest'), JSON.stringify({ name: merek.nama, short_name: merek.pendek, lang: 'id', start_url: '/', scope: '/', display: 'standalone', background_color: '#15171c', theme_color: '#15171c', icons: [{ src: '/merek/ikon.png', sizes: '512x512', type: 'image/png' }, { src: '/merek/ikon-kecil.svg', sizes: 'any', type: 'image/svg+xml' }] }));
 const versi = createHash('sha256').update(readdirSync(join(KE, 'assets')).join()).digest('hex').slice(0, 10); writeFileSync(join(KE, 'sw.js'), readFileSync(join(akar, 'alat/web/sw.js'), 'utf8').replace('%VERSI%', versi));
 const ukur = (d: string): number => readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? ukur(join(d, e.name)) : statSync(join(d, e.name)).size), 0); console.log(`dist/vercel: ${(ukur(KE) / 1e6).toFixed(1)} MB, ${jadi.length} balapan`);

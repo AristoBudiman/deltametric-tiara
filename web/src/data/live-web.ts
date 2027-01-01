@@ -69,3 +69,8 @@ export function ikutiLiveWeb(kabar: (k: Kabar) => void, kalender: () => Promise<
   document.addEventListener('visibilitychange', bangun); periksa(); void kalender().then((j) => { if (j.length) jadwal = j; if (!ws && !pewaktu) periksa(); }, () => {});
   return () => { mati = true; clearTimeout(pewaktu); clearInterval(jaga); document.removeEventListener('visibilitychange', bangun); ws?.close(); };
 }
+
+let terakhir: Kabar | null = null; const pendengar = new Set<(k: Kabar) => void>();
+/** Dipanggil sebelum layar pertama digambar, supaya sambungannya terbuka selagi peramban menggambar. */
+export function mulaiLiveWeb(kalender: () => Promise<SesiKalender[]>): void { if (RELAY) ikutiLiveWeb((k) => { terakhir = k; for (const f of pendengar) f(k); }, kalender); }
+export function dengarLiveWeb(f: (k: Kabar) => void): () => void { pendengar.add(f); if (terakhir) f(terakhir); return () => { pendengar.delete(f); }; }

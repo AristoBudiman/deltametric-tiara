@@ -9,7 +9,7 @@ export function useSiaran(): Siaran {
   return s;
 }
 export function useLayar(kueri: string): boolean {
-  const [v, set] = useState(() => matchMedia(kueri).matches);
+  const [v, set] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(kueri).matches);
   useEffect(() => { const m = matchMedia(kueri), f = () => set(m.matches); m.addEventListener('change', f); f(); return () => m.removeEventListener('change', f); }, [kueri]);
   return v;
 }

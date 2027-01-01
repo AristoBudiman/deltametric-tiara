@@ -44,6 +44,14 @@ $env:SEKTOR_RELAY = "https://deltametric-relay.NAMA.workers.dev"; npm run web
 
 Hasilnya di `dist/vercel/`: halaman, jadwal, klasemen, dan putar ulang tiga balapan terakhir. Tanpa `SEKTOR_RELAY`, webnya tanpa live. Setelan Vercel ada di `vercel.json`.
 
+Di web tiap halaman punya alamat sendiri, sedangkan di laptop tetap memakai `#/`; perbedaannya hanya di `web/src/bersama/rute.ts`. Beranda, live, jadwal, klasemen, dan hasil balapan ditulis menjadi HTML berisi oleh `alat/web/halaman.ts`, memakai komponen yang sama dengan aplikasinya (`web/src/web/`). Alamat situs dan kode Google Search Console ada di `aplikasi.json` (`situs`, `kodeGoogle`).
+
+```powershell
+node alat/web/uji-halaman.ts
+```
+
+Perintah itu memeriksa hasil bangunnya: isi tanpa JavaScript, judul, sitemap, tautan, 404, dan apakah layarnya melompat saat aplikasinya mengambil alih.
+
 Relay ada di `relay/`, satu Durable Object yang menyambung sekali ke F1 dan membagikannya ke semua penonton. `LIVE_AKTIF` di `relay/wrangler.jsonc` mati secara bawaan.
 
 ```powershell

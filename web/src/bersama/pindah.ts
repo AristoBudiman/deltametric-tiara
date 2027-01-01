@@ -3,6 +3,7 @@
  * di peramban tanpa View Transitions, atau bila gerak dikurangi, layarnya langsung berganti.
  */
 import { flushSync } from 'react-dom';
+import { alamatKini, DALAM, pergi } from './rute.ts';
 type Dok = Document & { startViewTransition?: (f: () => void | Promise<void>) => { finished: Promise<void> } };
 let berjalan = false;
 export function sambungkan(asal: Element | null, ganti: () => void): void {
@@ -18,5 +19,5 @@ export function sambungkanTema(ganti: () => void): void {
 }
 /** Satu pendengar untuk semua tautan di dalam aplikasi. */
 export function pasangPindah(): void {
-  addEventListener('click', (e) => { if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; const a = (e.target as Element).closest?.('a[href^="#/"]') as HTMLAnchorElement | null; if (!a || a.getAttribute('href') === location.hash) return; e.preventDefault(); const ke = a.getAttribute('href')!; sambungkan(a, () => { history.pushState(null, '', ke); dispatchEvent(new HashChangeEvent('hashchange')); }); });
+  addEventListener('click', (e) => { if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; const a = (e.target as Element).closest?.(DALAM) as HTMLAnchorElement | null; if (!a || a.getAttribute('href') === alamatKini()) return; e.preventDefault(); const ke = a.getAttribute('href')!; sambungkan(a, () => pergi(ke)); });
 }

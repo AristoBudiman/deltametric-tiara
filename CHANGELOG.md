@@ -1,5 +1,14 @@
 # Yang berubah
 
+## Versi web, 1 Januari 2027
+
+Versi web ada di [deltametric-tiara.vercel.app](https://deltametric-tiara.vercel.app). Aplikasi Windows tidak berubah.
+
+- Tiap halaman punya alamat sendiri, misalnya `/jadwal`, `/klasemen`, dan `/balapan/2026/abu-dhabi`. Tautan lama tetap sampai.
+- Halaman depan baru: sesi berikutnya, hasil terakhir, dan klasemen dalam satu layar.
+- Jadwal semusim dalam WIB dan waktu setempat, dan hasil lengkap semua balapan musim ini dan musim lalu.
+- Halaman singkat berbahasa Inggris di `/en`.
+
 ## 1.0.0, 1 Januari 2027
 
 Versi pertama yang terbuka untuk umum. Memasangnya di atas versi 0.x tetap membawa rekaman, pengaturan, susunan, dan logo timmu.

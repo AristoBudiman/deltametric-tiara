@@ -56,8 +56,6 @@ const tautanDukungan = () => { const x = String(JSON.parse(readFileSync(akar('ap
 /** Versi web dibangun dengan `node alat/web/bangun.ts`, yang juga membuat data statisnya. */
 const WEB = process.env.SEKTOR_WEB === '1';
 const halamanWeb: Plugin = { name: 'halaman-web', transformIndexHtml: () => [
-  { tag: 'meta', attrs: { name: 'description', content: 'Live timing F1 dengan klasemen, strategi, dan lintasan 3D. Proyek penggemar yang tidak resmi.' }, injectTo: 'head' as const },
-  { tag: 'link', attrs: { rel: 'manifest', href: './aplikasi.webmanifest' }, injectTo: 'head' as const },
   ...(process.env.SEKTOR_RELAY ? [{ tag: 'link', attrs: { rel: 'preconnect', href: process.env.SEKTOR_RELAY }, injectTo: 'head-prepend' as const }] : []),
   // Diisi alat/web/bangun.ts: sesi beberapa hari ke depan, supaya live tidak menunggu kalender.
   { tag: 'script', attrs: { type: 'application/json', id: 'sesi' }, children: '[]', injectTo: 'body-prepend' as const },
@@ -68,7 +66,8 @@ export default defineConfig({
     'import.meta.env.VITE_DUKUNG': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN === '1' ? '' : tautanDukungan()),
     'import.meta.env.VITE_WEB': JSON.stringify(WEB ? '1' : ''), 'import.meta.env.VITE_RELAY': JSON.stringify(process.env.SEKTOR_RELAY ?? ''),
   },
-  base: './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji, ...(WEB ? [halamanWeb] : [])],
+  // Di web halamannya bertingkat, jadi alamat berkasnya dari akar. Di laptop tetap relatif, karena alamat HP berkode di depannya.
+  base: WEB ? '/' : './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji, ...(WEB ? [halamanWeb] : [])],
   build: { outDir: akar(WEB ? 'dist/vercel' : 'dist/web'), emptyOutDir: true, chunkSizeWarningLimit: 1500 },
   server: { port: 5290, strictPort: true, fs: { allow: [akar('.')] } },
 });

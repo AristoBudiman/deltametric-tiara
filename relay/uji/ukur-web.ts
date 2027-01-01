@@ -4,23 +4,15 @@
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { join, resolve } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
+import { sajikan } from '../../alat/web/sajikan.ts';
 import { jalankanTiruan } from './f1-tiruan.ts';
 
 const akar = resolve(import.meta.dirname, '../..'), W = join(akar, 'dist/vercel'), ASAL = 'http://127.0.0.1:5330', F1 = 'http://127.0.0.1:5310', FOTO = process.argv.find((x) => x.startsWith('--potret='))?.slice(9), tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const JENIS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.gz': 'application/gzip' };
-const vercel = JSON.parse(readFileSync(join(akar, 'vercel.json'), 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] }, kepala = vercel.headers[0]!.headers.map((h) => [h.key, h.value.replace('connect-src ', 'connect-src http://127.0.0.1:8787 ws://127.0.0.1:8787 ')] as const);
-let adaSesi = true; const sesi = () => JSON.stringify(adaSesi ? [{ kunci: 1, pertemuan: 1, mulai: Date.now() - 600_000, akhir: Date.now() + 3_600_000, jenis: 'Race', nama: 'Race', tempat: 'Uji', negara: '', sirkuit: 14, namaSirkuit: 'Uji', batal: false }] : []), padat = new Map<string, Buffer>();
-const situs = createServer((q, r) => {
-  const j = new URL(q.url!, 'http://x').pathname, f = join(W, j === '/' ? 'index.html' : j); for (const [k, v] of kepala) r.setHeader(k, v);
-  if (!f.startsWith(W) || !existsSync(f)) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', JENIS[extname(f)] ?? 'application/octet-stream'); if (j.startsWith('/assets/')) r.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  let b = readFileSync(f); if (j === '/') b = Buffer.from(b.toString().replace(/(id="sesi">)[\s\S]*?(<\/script>)/, (_, a, c) => a + sesi() + c));
-  if (/\.(html|js|css|json|svg|webmanifest|glb)$/.test(f)) { r.setHeader('Content-Encoding', 'gzip'); const k = j === '/' ? null : j; b = k && padat.has(k) ? padat.get(k)! : gzipSync(b); if (k) padat.set(k, b); } r.end(b);
-}); await new Promise<void>((ya) => situs.listen(5330, '127.0.0.1', ya));
+let adaSesi = true; const sesi = () => JSON.stringify(adaSesi ? [{ kunci: 1, pertemuan: 1, mulai: Date.now() - 600_000, akhir: Date.now() + 3_600_000, jenis: 'Race', nama: 'Race', tempat: 'Uji', negara: '', sirkuit: 14, namaSirkuit: 'Uji', batal: false }] : []);
+const situs = await sajikan({ folder: W, port: 5330, kepala: (h) => h.replace('connect-src ', 'connect-src http://127.0.0.1:8787 ws://127.0.0.1:8787 '), sesi });
 const simpan = mkdtempSync(join(tmpdir(), 'relay-ukur-')), f1 = await jalankanTiruan({ port: 5310, menit: 40, laju: 1 }), R = join(akar, 'relay');
 const w = spawn(process.execPath, [join(R, 'node_modules/wrangler/bin/wrangler.js'), 'dev', '--port', '8787', '--ip', '127.0.0.1', '--persist-to', simpan, '--test-scheduled', '--show-interactive-dev-session=false', '--var', 'LIVE_AKTIF:1', '--var', `ASAL:${F1},${ASAL}`, '--var', `F1_TIRUAN:${F1}`], { cwd: R, stdio: 'ignore', windowsHide: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' } });
 let gagal = 0; const cek = (n: string, ok: unknown, x: unknown = '') => { if (!ok) gagal++; console.log(`${ok ? 'ok   ' : 'GAGAL'} ${n}`, x); };
@@ -47,5 +39,5 @@ try {
   adaSesi = false; const a = await buka(null, '#/atur'); await a.p.waitForSelector('.atur'); await tidur(600); const t = await a.p.innerText('.atur'); cek('bagian khusus laptop disembunyikan, atribusi lengkap', !/Tonton di HP|Logo tim|Rekaman live/.test(t) && ['OpenF1', 'Jolpica', 'Open-Meteo', 'Qvist_designs', 'tidak resmi', 'nonkomersial'].every((x) => t.includes(x))); cek('dukungan terlihat tanpa menggulir, dan tidak ada yang dijual', await a.p.locator('.tombol-dukung').evaluate((e) => { const k = e.getBoundingClientRect(); return k.top >= 0 && k.bottom <= innerHeight && k.height >= 44; }) && await a.p.locator('.pintu-dukung').isVisible() && !/\bPro\b|DecKit|PitCall/.test(t)); if (FOTO) await a.p.screenshot({ path: join(FOTO, 'web-atur.png') }); await a.tutup();
   const r = JSON.parse(readFileSync(join(W, 'data/daftar.json'), 'utf8')).replay[0], rp = await buka(null, `#/replay/${r}`, false); await rp.p.waitForFunction(() => (window as any).ukur.isi, null, { timeout: 30_000 }); const gps = await rp.p.waitForFunction(() => (window as any).siaran.gps && (window as any).siaran.telemetri, null, { timeout: 30_000 }).then(() => true, () => false); cek('putar ulang beserta GPS dan telemetri dari data statis', gps); if (FOTO) await rp.p.screenshot({ path: join(FOTO, 'web-replay.png') }); await rp.tutup();
   cek('tidak ada galat di halaman', !galat.length, [...new Set(galat)].slice(0, 5)); await b.close();
-} catch (e) { gagal++; console.error(e); } finally { try { execFileSync('taskkill', ['/PID', String(w.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* sudah mati */ } f1.tutup(); situs.close(); situs.closeAllConnections(); await tidur(500); try { rmSync(simpan, { recursive: true, force: true }); } catch { /* masih dipegang */ } }
+} catch (e) { gagal++; console.error(e); } finally { try { execFileSync('taskkill', ['/PID', String(w.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* sudah mati */ } f1.tutup(); situs.tutup(); await tidur(500); try { rmSync(simpan, { recursive: true, force: true }); } catch { /* masih dipegang */ } }
 console.log(gagal ? `${gagal} gagal` : 'Semua lolos'); process.exit(gagal ? 1 : 0);

@@ -2,15 +2,15 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { hitungTema, TEMA_BAWAAN, variabel } from '../../inti/tema.ts';
 import { IsiPilihan, IsiSiaran } from './bersama/pakai.ts';
 import { Tahan } from './bersama/Tahan.tsx';
-import { ke, useRute } from './bersama/rute.ts';
+import { ke, pergi, useRute } from './bersama/rute.ts';
 import { sambungkanTema } from './bersama/pindah.ts';
 import { IsiTema } from './bersama/tema.ts';
 import { suasana } from './bersama/tulis.ts';
-import { muatJadwal, muatReplay } from './data/arsip.ts';
+import { muatReplay } from './data/arsip.ts';
 import { useFavorit } from './data/favorit.ts';
 import { ikutiLive, type Kabar } from './data/live.ts';
-import { ikutiLiveWeb } from './data/live-web.ts';
-import { RELAY, WEB } from './data/web.ts';
+import { dengarLiveWeb } from './data/live-web.ts';
+import { WEB } from './data/web.ts';
 import { jagaNyala } from './data/nyala.ts';
 import { tulis, useSetelan } from './data/setelan.ts';
 import { muatRekaman, type Siaran } from './data/siaran.ts';
@@ -22,31 +22,39 @@ import { Kerangka } from './luar/Kerangka.tsx';
 import { KlasemenMusim } from './luar/KlasemenMusim.tsx';
 import { Profil } from './luar/Profil.tsx';
 import { Terakhir } from './luar/Terakhir.tsx';
+import { HalamanWeb } from './web/HalamanWeb.tsx';
 
 const kueri = new URLSearchParams(location.search), UJI = import.meta.env.DEV && !kueri.has('luar') && !location.hash;
+/** Judul layar web yang tidak punya halaman jadi. */
+const JUDUL: Record<string, string> = { terakhir: 'Race terakhir', balapan: 'Jalannya balapan', replay: 'Putar ulang', sirkuit: 'Sirkuit', musim: 'Grafik musim', pembalap: 'Profil pembalap', tim: 'Profil tim', atur: 'Lainnya' };
 /** Sesudah selesai setengah jam, sesi live tidak lagi menjadi layar pembuka. */
 const masihLive = (s: Siaran | null) => !!s && !(s.diam > 1800 && suasana(s.sesi).kunci === 'selesai') && s.diam < 6 * 3600;
 
 export function Aplikasi() {
-  const rute = useRute(), [k, set] = useState<Kabar>({ siaran: null, server: true, f1: null }), [malam, setMalam] = useState(() => (kueri.has('malam') ? kueri.get('malam') !== '0' : (localStorage.getItem('malam') ?? String(matchMedia('(prefers-color-scheme: dark)').matches)) === 'true'));
+  const [tempat, nilai, tahun] = useRute(), [k, set] = useState<Kabar>({ siaran: null, server: true, f1: null }), [malam, setMalam] = useState(() => (kueri.has('malam') ? kueri.get('malam') !== '0' : (localStorage.getItem('malam') ?? String(matchMedia('(prefers-color-scheme: dark)').matches)) === 'true'));
   const [kunciTema] = useSetelan('tema', TEMA_BAWAAN), tema = useMemo(() => hitungTema(kueri.get('tema') ?? kunciTema, malam), [kunciTema, malam]);
   useLayoutEffect(() => { const e = document.documentElement; e.dataset.malam = String(malam); e.style.colorScheme = malam ? 'dark' : 'light'; for (const [k, v] of Object.entries(variabel(tema))) e.style.setProperty(k, v); document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema.dasar); }, [tema]);
   // Sambungan ke laptop dibuka sekali untuk semua layar, jadi sesi yang baru dimulai langsung ketahuan di mana pun penonton berada.
-  useEffect(() => (WEB ? (RELAY ? ikutiLiveWeb(set, () => muatJadwal(new Date().getFullYear())) : undefined) : import.meta.env.DEV ? undefined : ikutiLive(set)), []);
+  useEffect(() => (WEB ? dengarLiveWeb(set) : import.meta.env.DEV ? undefined : ikutiLive(set)), []);
   useEffect(() => { if (!WEB) void fetch(`${import.meta.env.BASE_URL}api/keadaan`).then((r) => r.json()).then((x: { hp: boolean }) => setLaptop(!x.hp)).catch(() => {}); }, []);
   const [nyala] = useSetelan('nyala', false); useEffect(() => { jagaNyala(nyala); }, [nyala]);
-  const tukar = () => { localStorage.setItem('malam', String(!malam)); sambungkanTema(() => setMalam(!malam)); }, [tempat, nilai, tahun] = rute, [kenal] = useSetelan('kenal', false), [laptop, setLaptop] = useState(!WEB), live = masihLive(k.siaran);
+  useEffect(() => { if (WEB && JUDUL[tempat!]) document.title = `${JUDUL[tempat!]} | DeltaMetric`; }, [tempat]);
+  const tukar = () => { localStorage.setItem('malam', String(!malam)); sambungkanTema(() => setMalam(!malam)); }, [kenal] = useSetelan('kenal', false), [laptop, setLaptop] = useState(!WEB), live = masihLive(k.siaran);
   let isi: ReactNode; const luar = (t: string, x: ReactNode) => <Kerangka tempat={t} live={live} aktif={k.aktif ?? null} malam={malam} tukar={tukar}>{x}</Kerangka>;
   if (UJI && !tempat) isi = <Putar key="uji" muat={() => muatRekaman(kueri.has('rekaman') ? { nama: kueri.get('rekaman')! } : { uji: kueri.get('uji') ?? '' })} menit={Number(kueri.get('menit') ?? 37)} malam={malam} tukar={tukar} />;
   else if (tempat === 'replay' && nilai) isi = <Putar key={`r${nilai}`} muat={() => muatReplay(Number(nilai))} malam={malam} tukar={tukar} />;
   else if (tempat === 'rekaman' && nilai) isi = <Putar key={`k${nilai}`} muat={() => muatRekaman({ nama: nilai })} malam={malam} tukar={tukar} />;
+  else if (WEB && tempat === 'jadwal') isi = luar('jadwal', <HalamanWeb jalur="/jadwal" />);
+  else if (WEB && tempat === 'klasemen') isi = luar('musim', <HalamanWeb jalur="/klasemen" hasil />);
+  else if (WEB && tempat === 'hasil') isi = luar('terakhir', <HalamanWeb jalur={`/balapan/${nilai}/${tahun}`} hasil />);
   else if (tempat === 'jadwal' || tempat === 'sirkuit') isi = luar('jadwal', <Jadwal key={nilai ?? ''} {...(nilai ? { sirkuit: Number(nilai) } : {})} />);
   else if (tempat === 'musim') isi = luar('musim', <KlasemenMusim />);
   else if ((tempat === 'pembalap' || tempat === 'tim') && nilai) isi = luar('musim', <Profil key={`${tempat}${nilai}${tahun ?? ''}`} jenis={tempat} kunci={nilai} {...(tahun ? { tahun: Number(tahun) } : {})} />);
   else if (tempat === 'atur') isi = luar('atur', <Atur />);
   else if (tempat === 'balapan' && nilai) isi = luar('terakhir', <Terakhir kunci={Number(nilai)} />);
   else if (k.siaran && (tempat === 'live' || (!tempat && live))) isi = <Sesi key={WEB ? k.siaran.sesi.kunci : k.siaran.pemutar.mulai} siaran={k.siaran} kabar={k} malam={malam} tukar={tukar} />;
-  else if (tempat === 'kenalan' || (!tempat && !kenal && !WEB)) isi = <Kenalan laptop={laptop} selesai={() => { tulis('kenal', true); if (tempat) location.hash = '#/'; }} />;
+  else if (tempat === 'kenalan' || (!tempat && !kenal && !WEB)) isi = <Kenalan laptop={laptop} selesai={() => { tulis('kenal', true); if (tempat) pergi(ke('')); }} />;
+  else if (WEB && tempat !== 'terakhir') isi = tempat === 'live' ? luar('live', <HalamanWeb jalur="/live" />) : luar('', <HalamanWeb jalur="/" />);
   else isi = luar('terakhir', <Terakhir />);
   return <IsiTema value={tema}><Tahan key={`${tempat}${nilai ?? ''}`} nama="Layar ini">{isi}</Tahan></IsiTema>;
 }

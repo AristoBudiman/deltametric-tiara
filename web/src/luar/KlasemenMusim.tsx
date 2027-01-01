@@ -5,6 +5,7 @@ import { tim } from '../../../inti/tim.ts';
 import { ke } from '../bersama/rute.ts';
 import { TandaTim } from '../bersama/TandaTim.tsx';
 import { muatMusim } from '../data/musim.ts';
+import { WEB } from '../data/web.ts';
 import { useSetelan } from '../data/setelan.ts';
 import { Garis, type Seri } from '../panel/Garis.tsx';
 import { WARNA_TIM } from '../bersama/warna.ts';
@@ -24,7 +25,7 @@ function Isi() {
   }, [m]);
   const daftar = h?.k[isi] ?? [], maks = Math.max(1, ...daftar.map((x) => x.total), ...(h?.seri(isi) ?? []).flatMap((x) => x.titik.map((y) => y.y))), S = useMemo(() => h?.seri(isi) ?? [], [h, isi]), L = [100, 200, 300, 400, 500, 600, 700, 800].filter((v) => v < maks);
   return <div className="cerita gulir musim-penuh" data-gulir><section className="cerita-buka"><h1>Musim {tahun}</h1><p className="cerita-kapan">{m === undefined ? 'Mengambil hasil musim dari Jolpica.' : !h ? 'Belum ada balapan yang selesai.' : `Sesudah ${h.akhir.jenis === 'sprint' ? 'Sprint ' : ''}${h.akhir.nama}.`}</p>
-    <div className="kalender-kepala"><div className="pilah" role="group" aria-label="Klasemen">{(['pembalap', 'tim'] as const).map((k) => <button key={k} aria-pressed={isi === k} onClick={() => setIsi(k)}>{k === 'tim' ? 'Konstruktor' : 'Pembalap'}</button>)}</div><label className="tahun">Musim <select value={tahun} onChange={(e) => { dipilih.current = true; setTahun(Number(e.target.value)); }}>{Array.from({ length: kini + 1 - 1950 }, (_, i) => kini - i).map((t) => <option key={t}>{t}</option>)}</select></label></div></section>
+    <div className="kalender-kepala"><div className="pilah" role="group" aria-label="Klasemen">{(['pembalap', 'tim'] as const).map((k) => <button key={k} aria-pressed={isi === k} onClick={() => setIsi(k)}>{k === 'tim' ? 'Konstruktor' : 'Pembalap'}</button>)}</div><label className="tahun">Musim <select value={tahun} onChange={(e) => { dipilih.current = true; setTahun(Number(e.target.value)); }}>{Array.from({ length: WEB ? 2 : kini + 1 - 1950 }, (_, i) => kini - i).map((t) => <option key={t}>{t}</option>)}</select></label></div></section>
     {h && <><section><h2>Poin sepanjang musim</h2><div className="cerita-grafik"><Garis nama="Poin per putaran" seri={S} y={[maks, 0]} namaX="Putaran" tegak={[0, ...L]} teksY={(v) => String(Math.round(v))} /></div>{h.pangkas && <p className="redup">Di musim ini tidak semua hasil dihitung dalam klasemen. Garisnya menunjukkan semua poin yang didapat; daftar di bawah memakai klasemen resmi.</p>}</section>
       <section className="musim"><ol className="musim-daftar musim-lebar" data-isi={isi}>{daftar.map((x) => <li key={x.kunci}><span className="n">{x.posisi}</span><TandaTim nama={x.tim} warna={WARNA_TIM[x.tim] ?? null} /><a href={ke(isi === 'tim' ? 'tim' : 'pembalap', x.kunci, tahun)}><b data-judul>{x.nama}</b></a><span className="musim-batang"><i style={{ width: `${(x.sebelum / maks) * 100}%` }} /><i data-tambah style={{ width: `${(x.tambah / maks) * 100}%` }} /></span><span className="n redup">{x.tambah ? `+${x.tambah}` : ''}</span><b className="n">{x.total}</b></li>)}</ol><p className="redup musim-catatan">{h.pangkas ? '' : 'Bagian gelap adalah poin dari putaran terakhir. '}Sumber: Jolpica-F1.</p></section></>}
     {m === null && <section><p>Hasil musim ini belum tersimpan dan Jolpica tidak bisa dihubungi.</p></section>}</div>;

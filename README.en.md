@@ -46,6 +46,10 @@ Twelve themes, including the colours of eleven teams, each in light and night ve
 
 ## Try it
 
+**In your browser:** [deltametric-tiara.vercel.app](https://deltametric-tiara.vercel.app) ([what it is, in English](https://deltametric-tiara.vercel.app/en)). Live during sessions, the [calendar](https://deltametric-tiara.vercel.app/jadwal), the [standings](https://deltametric-tiara.vercel.app/klasemen), the result of every race this season, and replays of the last few races.
+
+**On your laptop,** with every session since 2023 and live recordings:
+
 1. Download **DeltaMetric-Setup** from the [Releases page](../../releases).
 2. Open it. Free, no account, no admin rights.
 3. No session today? Open the latest race (**Race terakhir**), or replay a favourite.

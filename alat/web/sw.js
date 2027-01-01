@@ -8,5 +8,5 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/data/')) return;
   const simpan = (r) => { if (r.ok) { const s = r.clone(); e.waitUntil(caches.open(SIMPANAN).then((c) => c.put(e.request, s))); } return r; };
   if (/^\/(assets|mobil|merek|sirkuit)\//.test(u.pathname)) e.respondWith(caches.match(e.request).then((a) => a ?? fetch(e.request).then(simpan)));
-  else if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).then(simpan, () => caches.match(e.request).then((a) => a ?? Response.error())));
+  else if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).then(simpan, () => caches.match(e.request).then((a) => a ?? caches.match('/')).then((a) => a ?? Response.error())));
 });

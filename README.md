@@ -52,6 +52,10 @@ Dua belas tema, termasuk warna sebelas tim, masing-masing terang dan malam.
 
 ## Mencoba
 
+**Langsung di browser:** [deltametric-tiara.vercel.app](https://deltametric-tiara.vercel.app). Ada live saat sesi berlangsung, [jadwal dalam WIB](https://deltametric-tiara.vercel.app/jadwal), [klasemen](https://deltametric-tiara.vercel.app/klasemen), hasil semua balapan musim ini, dan putar ulang beberapa balapan terakhir.
+
+**Di laptop,** dengan semua sesi sejak 2023 dan rekaman live:
+
 1. Unduh **DeltaMetric-Setup** dari [halaman Releases](../../releases).
 2. Buka berkasnya. Gratis, tanpa akun, dan tanpa izin admin.
 3. Tidak ada sesi hari ini? Buka **Race terakhir**, atau putar ulang balapan favoritmu.

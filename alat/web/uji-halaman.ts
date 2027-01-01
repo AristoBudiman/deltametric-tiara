@@ -1,0 +1,67 @@
+/**
+ * Memeriksa halaman web yang sudah dibangun: isinya ada tanpa JavaScript, tanda pengenalnya benar dan tidak kembar, semua tautannya hidup, dan layarnya tidak melompat saat aplikasi mengambil alih.
+ * Pakai: node alat/web/uji-halaman.ts [--potret=<folder>]   (sesudah node alat/web/bangun.ts)
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+import type { Halaman } from '../../inti/halaman.ts';
+import { sajikan } from './sajikan.ts';
+
+const akar = resolve(import.meta.dirname, '../..'), W = join(akar, 'dist/vercel'), A = 'http://127.0.0.1:5331', FOTO = process.argv.find((x) => x.startsWith('--potret='))?.slice(9), situs = (JSON.parse(readFileSync(join(akar, 'aplikasi.json'), 'utf8')) as { situs: string }).situs;
+let gagal = 0; const cek = (n: string, ok: unknown, x: unknown = '') => { if (!ok) gagal++; console.log(`${ok ? 'ok   ' : 'GAGAL'} ${n}`, x); }, tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const polos = (h: string) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replace(/\s+/g, ' '), satu = (h: string, p: RegExp) => p.exec(h)?.[1] ?? '';
+const s = await sajikan({ folder: W, port: 5331 });
+try {
+  // 1. Tanpa JavaScript
+  const peta = await (await fetch(`${A}/sitemap.xml`)).text(), alamat = [...peta.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!), salah: string[] = [], judul = new Map<string, string>(), desk = new Map<string, string>(), tautan = new Set<string>(); let ld = 0;
+  cek('sitemap berisi alamat di situsnya sendiri', alamat.length > 5 && alamat.every((u) => u.startsWith(`${situs}/`)) && new Set(alamat).size === alamat.length, alamat.length);
+  const halaman = new Map<string, string>();
+  for (const u of alamat) {
+    const j = u.slice(situs.length), r = await fetch(A + j, { redirect: 'manual' }), h = await r.text(), x = (m: string) => salah.push(`${j}: ${m}`), t = satu(h, /<title>([^<]*)/), d = satu(h, /<meta name="description" content="([^"]*)/), isi = polos(h); halaman.set(j, h);
+    if (r.status !== 200) x(`menjawab ${r.status}`); if (judul.has(t)) x(`judul sama dengan ${judul.get(t)}`); if (desk.has(d)) x(`deskripsi sama dengan ${desk.get(d)}`); judul.set(t, j); desk.set(d, j);
+    if (t.length < 15 || t.length > 70) x(`judul ${t.length} huruf`); if (d.length < 60 || d.length > 220) x(`deskripsi ${d.length} huruf`);
+    if (satu(h, /<link rel="canonical" href="([^"]*)/) !== u) x('canonical salah'); if (/noindex/.test(h)) x('noindex'); if ((h.match(/<h1/g) ?? []).length !== 1) x('h1 bukan satu'); if (!h.includes(`og:image" content="${situs}/merek/pratinjau.jpg`)) x('tanpa gambar pratinjau');
+    if (!/tidak resmi|unofficial/.test(isi)) x('tanpa keterangan tidak resmi'); if (/(?<!tidak )\bresmi\b/i.test(polos(h.replace(/<main[\s\S]*<\/main>/, '')) + t + d)) x('mengaku resmi'); if (/tanpa jeda|real-?time/i.test(isi + d)) x('menjanjikan tanpa jeda');
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { const g = JSON.parse(m[1]!) as { '@context': string; '@graph': any[] }; ld++; if (g['@context'] !== 'https://schema.org') x('konteks data terstruktur'); for (const e of g['@graph']) { const perlu = { SportsEvent: ['name', 'startDate', 'location', 'eventStatus'], BreadcrumbList: ['itemListElement'], WebApplication: ['name', 'url', 'offers', 'applicationCategory'] }[e['@type'] as string]; if (!perlu) x(`jenis ${e['@type']} tidak dikenal`); else for (const k of perlu) if (!e[k]) x(`${e['@type']} tanpa ${k}`); if (e['@type'] === 'BreadcrumbList' && e.itemListElement.some((y: any, i: number) => y.position !== i + 1 || !alamat.includes(y.item))) x('jejak halaman salah'); } }
+    // Setiap angka dan nama di datanya harus terbaca di HTML.
+    const data = satu(h, /<script type="application\/json" id="halaman">([\s\S]*?)<\/script>/); if (j !== '/en') { const y = JSON.parse(data) as Halaman, harus = y.jenis === 'balapan' ? [...y.isi.balapan.hasil, ...y.isi.balapan.sprint].flatMap((b) => [b.nama, b.waktu]) : y.jenis === 'klasemen' ? [...y.isi.pembalap, ...y.isi.tim].flatMap((b) => [b.nama, String(b.poin)]).concat(y.isi.balapan.map((b) => b.gp)) : y.jenis === 'jadwal' ? y.isi.sesi.map((b) => b.namaSirkuit) : y.jenis === 'beranda' ? y.isi.klasemen!.pembalap.map((b) => b.nama) : ['Sesi berikutnya']; const hilang = harus.filter((k) => !isi.includes(k)); if (!harus.length || hilang.length) x(`tidak tertulis: ${hilang.slice(0, 3)}`); const baris = (h.match(/<tr>/g) ?? []).length; if (y.jenis === 'jadwal' && baris < y.isi.sesi.length) x('baris jadwal kurang'); }
+  }
+  cek('semua halaman sitemap berisi dan bertanda benar tanpa JavaScript', !salah.length, salah.slice(0, 8)); cek('data terstruktur sah', ld >= alamat.length - 1, `${ld} blok`);
+  if (halaman.has('/jadwal')) { const h = halaman.get('/jadwal')!, y = JSON.parse(satu(h, /id="halaman">([\s\S]*?)<\/script>/)) as Extract<Halaman, { jenis: 'jadwal' }>, r = y.isi.sesi.findLast((b) => b.jenis === 'Race')!, jam = new Date(r.mulai + 7 * 3_600_000).toISOString().slice(11, 16).replace(':', '.'), st = new Date(r.mulai + r.selisih! * 60_000).toISOString().slice(11, 16).replace(':', '.'); cek('jam jadwal benar dalam WIB dan waktu setempat', polos(h.slice(h.lastIndexOf('web-pekan'))).includes(jam) && polos(h.slice(h.lastIndexOf('web-pekan'))).includes(st), `${r.tempat} ${jam} WIB, ${st} setempat`); }
+  for (const h of halaman.values()) for (const m of h.matchAll(/<a [^>]*href="(\/[^"#]*)"/g)) tautan.add(m[1]!);
+  const mati: string[] = []; for (const t of tautan) { const r = await fetch(A + t, { redirect: 'manual' }); await r.arrayBuffer(); if (r.status !== 200) mati.push(`${t} ${r.status}`); } cek('semua tautan di dalamnya hidup', !mati.length, mati.length ? mati.slice(0, 6) : `${tautan.size} tautan`);
+  const kode = async (j: string) => { const r = await fetch(A + j, { redirect: 'manual' }), h = await r.text(); return { st: r.status, ke: r.headers.get('location'), h }; }, tak = await kode('/balapan/2026/tidak-ada'), at = await kode('/atur');
+  cek('alamat yang tidak ada menjawab 404 dan berisi jalan keluar', tak.st === 404 && /tidak ada/.test(tak.h) && /href="\/jadwal"/.test(tak.h) && /noindex/.test(tak.h)); cek('layar aplikasi tidak ditawarkan ke mesin pencari', at.st === 200 && /noindex/.test(at.h) && !alamat.some((u) => /\/(atur|replay|cerita|sirkuit|musim)/.test(u))); cek('alamat ber-.html dialihkan', (await kode('/jadwal.html')).ke === '/jadwal');
+  const robot = await (await fetch(`${A}/robots.txt`)).text(); cek('robots.txt menunjuk ke sitemap', robot.includes(`Sitemap: ${situs}/sitemap.xml`) && !/Disallow: \/\s/.test(robot)); cek('hreflang saling menunjuk', ['/', '/en'].every((j) => ['id', 'en', 'x-default'].every((b) => halaman.get(j)!.includes(`hreflang="${b}"`))));
+  const kodeG = (JSON.parse(readFileSync(join(akar, 'aplikasi.json'), 'utf8')) as { kodeGoogle?: string }).kodeGoogle; cek('kode Google hanya ada bila terisi', /google-site-verification/.test(halaman.get('/')!) === !!kodeG, kodeG ? 'terisi' : 'kosong');
+
+  // 2. Di peramban
+  const b = await chromium.launch({ channel: existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? 'chrome' : 'msedge', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), galat: string[] = [];
+  const buka = async (hp: boolean, o: object = {}) => { const c = await b.newContext({ ...(hp ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), ...o }), p = await c.newPage(); p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/404|INTERNET_DISCONNECTED/.test(m.text())) galat.push(m.text()); }); return { c, p }; };
+  const jalur = alamat.map((u) => u.slice(situs.length)), balap = jalur.filter((j) => j.startsWith('/balapan/')).at(-1)!, PILIH = ['/', '/live', '/jadwal', '/klasemen', balap];
+  await Promise.all([true, false].map(async (hp) => {
+    const beda: string[] = [], geser: string[] = [];
+    for (const j of PILIH) {
+      const diam = await buka(hp, { javaScriptEnabled: false }); await diam.p.goto(A + j); const html = (halaman.get(j)!.match(/<main[\s\S]*<\/main>/) ?? [''])[0]; await diam.c.close();
+      const { c, p } = await buka(hp); await p.addInitScript(() => { (window as any).cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) (window as any).cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      await p.goto(A + j); await p.waitForFunction(() => Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')), null, { timeout: 15_000 }); const jadi = polos(await p.evaluate(() => document.querySelector('.cerita')!.outerHTML)), asal = polos(/<div class="cerita gulir[\s\S]*?<\/div><\/main>|<div class="cerita gulir[\s\S]*<\/section><\/div>/.exec(html)?.[0] ?? ''); await tidur(1500);
+      const rapat = (x: string) => x.replace(/\s/g, ''); if (rapat(jadi).length < 400 || !rapat(asal).startsWith(rapat(jadi))) beda.push(`${j} (${rapat(jadi).length} dari ${rapat(asal).length} huruf)`); const n = await p.evaluate(() => (window as any).cls as number); if (n > 0.02) geser.push(`${j} ${n.toFixed(3)}`);
+      const lebar = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (lebar > 1) beda.push(`${j} meluber ${lebar}px`); if (FOTO) await p.screenshot({ path: join(FOTO, `web-${j === '/' ? 'beranda' : j.slice(1).replaceAll('/', '-')}-${hp ? 'hp' : 'laptop'}.png`) }); await c.close();
+    }
+    cek(`isi halaman sama sebelum dan sesudah aplikasinya jalan (${hp ? 'HP' : 'laptop'})`, !beda.length, beda); cek(`layar tidak melompat (${hp ? 'HP' : 'laptop'})`, !geser.length, geser);
+  }));
+  const { c, p } = await buka(false), di = () => new URL(p.url()).pathname, h1 = () => p.locator('main h1').first().innerText();
+  await p.goto(`${A}/`); await p.waitForSelector('main'); await tidur(800); let muat = 0; p.on('framenavigated', (f) => { if (f === p.mainFrame()) muat++; }); p.on('request', (r) => { if (r.isNavigationRequest()) muat += 100; });
+  await p.locator('.luar-nav').getByText('Jadwal').click(); await p.getByRole('heading', { name: /^Jadwal F1/ }).waitFor(); cek('pindah halaman tanpa memuat ulang', di() === '/jadwal' && muat < 100 && /^Jadwal F1/.test(await p.title()), `${di()}, ${await p.title()}`);
+  await p.locator('.luar-nav').getByText('Klasemen').click(); await p.getByRole('heading', { name: /^Klasemen F1/ }).waitFor(); await p.locator('.web-isi a[href^="/balapan/"]').first().click(); await p.getByRole('heading', { name: /^Hasil F1/ }).waitFor(); const dulu = await h1(); await p.reload(); await p.getByRole('heading', { name: dulu }).waitFor(); await tidur(800); cek('membuka ulang di subhalaman', /^\/balapan\/\d+\//.test(di()), di());
+  await p.goBack(); await p.getByRole('heading', { name: /^Klasemen F1/ }).waitFor(); await p.goBack(); await p.getByRole('heading', { name: /^Jadwal F1/ }).waitFor(); cek('tombol kembali', di() === '/jadwal', di());
+  await p.locator('.web-pekan h2 a').first().click(); await p.locator('.kalender').waitFor(); cek('halaman sirkuit dan petanya', /^\/sirkuit\/\d+$/.test(di()) && await p.locator('.cerita-maket canvas').first().waitFor({ timeout: 20_000 }).then(() => true, () => false), di());
+  await p.goto(`${A}/#/jadwal`); await p.getByRole('heading', { name: /^Jadwal F1/ }).waitFor(); const a1 = di(); await p.goto(`${A}/en`); await p.goto(`${A}/#/musim`); await p.getByRole('heading', { name: /^Klasemen F1/ }).waitFor(); cek('tautan #/ yang lama diarahkan', a1 === '/jadwal' && di() === '/klasemen' && !p.url().includes('#'), p.url());
+  await p.goto(`${A}/musim`); await p.locator('.musim-lebar').waitFor(); await p.locator('.musim-lebar a').first().click(); await p.locator('.profil-tim').waitFor(); const prof = di(); await p.reload(); await p.locator('.profil-tim').waitFor(); cek('profil pembalap bisa dibuka langsung', /^\/pembalap\//.test(prof) && di() === prof, prof);
+  await p.goto(`${A}/en`); cek('halaman Inggris berdiri sendiri', await p.locator('html').getAttribute('lang') === 'en' && /Free F1 live timing/.test(await h1())); if (FOTO) await p.screenshot({ path: join(FOTO, 'web-en-laptop.png') });
+  await p.goto(`${A}/`); await p.evaluate(() => navigator.serviceWorker.ready.then(() => undefined)); await p.reload(); await tidur(1500); await p.goto(`${A}/klasemen`); await tidur(800); await c.setOffline(true); const luring = await p.goto(`${A}/klasemen`).then(() => h1(), (e) => String(e)); cek('halaman yang pernah dibuka tetap terbuka tanpa internet', /^Klasemen F1/.test(luring), luring.slice(0, 80)); await c.setOffline(false); await c.close();
+  const r = await buka(true); await r.p.addInitScript(() => localStorage.setItem('setelan:tanpaSpoiler', 'true')); await r.p.goto(A + balap); await r.p.getByRole('button', { name: 'Tampilkan hasil' }).waitFor(); cek('mode tanpa spoiler menutup halaman hasil', !/menang/.test(await r.p.locator('main').innerText())); await r.c.close();
+  cek('tidak ada galat di halaman', !galat.length, [...new Set(galat)].slice(0, 5)); await b.close();
+} catch (e) { gagal++; console.error(e); } finally { s.tutup(); }
+console.log(gagal ? `${gagal} gagal` : 'Semua lolos'); process.exit(gagal ? 1 : 0);
