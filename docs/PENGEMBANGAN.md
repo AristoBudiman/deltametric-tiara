@@ -34,6 +34,26 @@ node desktop/bangun.ts
 
 Hasilnya di `rilis/`. Tautan dukungan ada di `aplikasi.json` (`dukung`); kosongkan, atau bangun dengan `SEKTOR_TANPA_DUKUNGAN=1`, untuk menghilangkannya.
 
+## Versi web
+
+Halaman statis di Vercel, dan relay live di Cloudflare. Penonton tidak pernah memanggil OpenF1 atau F1 langsung.
+
+```powershell
+$env:SEKTOR_RELAY = "https://deltametric-relay.NAMA.workers.dev"; npm run web
+```
+
+Hasilnya di `dist/vercel/`: halaman, jadwal, klasemen, dan putar ulang tiga balapan terakhir. Tanpa `SEKTOR_RELAY`, webnya tanpa live. Setelan Vercel ada di `vercel.json`.
+
+Relay ada di `relay/`, satu Durable Object yang menyambung sekali ke F1 dan membagikannya ke semua penonton. `LIVE_AKTIF` di `relay/wrangler.jsonc` mati secara bawaan.
+
+```powershell
+npm --prefix relay ci
+node relay/uji/uji-relay.ts
+node relay/uji/ukur-web.ts
+```
+
+`uji-relay.ts` memakai F1 tiruan dan 200 penonton di laptop sendiri. `ukur-web.ts` mengukur halaman dengan profil HP dan jaringan 4G; bangun dulu dengan `SEKTOR_RELAY=http://127.0.0.1:8787`.
+
 ## Susunan folder
 
 ```
@@ -48,6 +68,7 @@ Live, rekaman, dan putar ulang menghasilkan `Pesan` yang sama, jadi yang teruji 
 | `server/` | Sambungan ke F1, unduhan, rekaman, dan pintu untuk HP |
 | `web/` | Semua layar. Kerangka di `layar/`, panel di `panel/`, sirkuit 3D di `maket/` |
 | `desktop/` | Aplikasi Windows dan perakit installer |
+| `relay/` | Relay live untuk versi web, di Cloudflare |
 | `aset/` | Bentuk sirkuit, model mobil, logo, dan tema |
 | `alat/` | Skrip pengembangan: data sirkuit, model mobil, dan uji layar. Tidak ikut di aplikasi |
 | `uji/bahan/` | Sesi contoh dari OpenF1 |

@@ -1,7 +1,7 @@
 {
   "name": "deltametric",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "node": ">=23.6"
@@ -12,7 +12,8 @@
     "periksa": "npm run tipe && npm run uji",
     "dev": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
-    "mulai": "node server/utama.ts"
+    "mulai": "node server/utama.ts",
+    "web": "node alat/web/bangun.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

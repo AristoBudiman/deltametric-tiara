@@ -1,5 +1,11 @@
 # Yang berubah
 
+## 0.3.0, 1 Januari 2027
+
+- Layar terbuka lebih cepat: klasemen dan angka tampil lebih dulu, lintasan 3D menyusul.
+- Selama 3D dimuat, peta dua dimensi sudah memperlihatkan letak mobil.
+- Kode untuk versi web sudah ada di repo ini, beserta relay untuk live. Versi webnya sendiri belum terbit.
+
 ## 0.2.0, 30 Desember 2026
 
 - Nama baru: DeltaMetric, sebelumnya Sektor. Memasang versi ini menggantikan yang lama, dan rekaman, pengaturan, susunan, serta logo tim ikut pindah saat pertama dibuka.

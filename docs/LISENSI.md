@@ -15,7 +15,7 @@ Hak cipta kode DeltaMetric ada pada pembuatnya. Kodenya bisa dibaca, tetapi belu
 | Logo dan ikon DeltaMetric, `tema.json` | Dibuat untuk DeltaMetric | Hak cipta pembuat DeltaMetric | - |
 | Titillium Web | Paket Fontsource | SIL OFL 1.1 | - |
 | `qrcode-generator` | Kazuhiko Arase | MIT | - |
-| Prakiraan hujan | [Open-Meteo](https://open-meteo.com) | CC BY 4.0, nonkomersial | - |
+| Prakiraan hujan | [Open-Meteo](https://open-meteo.com) | CC BY 4.0, layanan gratisnya untuk nonkomersial | - |
 | Nada pemberitahuan | Dibuat sendiri di `web/src/data/bunyi.ts` | - | - |
 | Data sesi lama, termasuk contoh di `uji/bahan/` | OpenF1 | CC BY-NC-SA 4.0 | Bentuk lintasan diturunkan dari GPS |
 | Hasil musim di `uji/bahan/` | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) | Menurut ketentuan Jolpica-F1 | Diringkas |
