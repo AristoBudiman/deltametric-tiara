@@ -10,9 +10,9 @@
   "triggers": { "crons": ["*/5 * * * *", "17 5 * * *"] },
   "vars": {
     // Saklar utama. "1" menyalakan live; selain itu relay tidak pernah menghubungi F1.
-    "LIVE_AKTIF": "0",
+    "LIVE_AKTIF": "1",
     // Alamat web yang boleh memakai relay ini, dipisah koma. Yang pertama juga tempat mengambil jadwal.
-    "ASAL": "https://GANTI-ALAMAT-WEB.vercel.app",
+    "ASAL": "https://deltametric-tiara.vercel.app",
     "MAKS_PENONTON": "1000"
   }
   // Rahasia, dipasang dengan `npx wrangler secret put NAMA`: DEPLOY_HOOK (alamat deploy hook Vercel), KUNCI_UJI (untuk uji-f1.ts).
