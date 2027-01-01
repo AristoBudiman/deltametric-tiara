@@ -1,6 +1,8 @@
 # Yang berubah
 
-## 0.3.0, 1 Januari 2027
+## 1.0.0, 1 Januari 2027
+
+Versi pertama yang terbuka untuk umum. Memasangnya di atas versi 0.x tetap membawa rekaman, pengaturan, susunan, dan logo timmu.
 
 - Layar terbuka lebih cepat: klasemen dan angka tampil lebih dulu, lintasan 3D menyusul.
 - Selama 3D dimuat, peta dua dimensi sudah memperlihatkan letak mobil.

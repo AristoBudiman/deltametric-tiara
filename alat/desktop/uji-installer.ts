@@ -1,13 +1,13 @@
 /**
  * Uji installer: pasang versi bernama lama, buka, timpa dengan versi bernama baru selagi terbuka, jalankan, copot. Semuanya senyap (/S), ke folder sementara,
  * dan memakai identitas uji, jadi aplikasi yang dipakai pemakai tidak tersentuh. Buat dulu keduanya:
- *   node desktop/bangun.ts --uji-versi=0.0.1 "--uji-nama=Sektor Uji"   dan   node desktop/bangun.ts --uji-versi=0.0.2 "--uji-nama=DeltaMetric Uji"
+ *   node desktop/bangun.ts --uji-versi=0.2.0 "--uji-nama=Sektor Uji"   dan   node desktop/bangun.ts --uji-versi=1.0.0 "--uji-nama=DeltaMetric Uji"
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
-const LAMA = 'Sektor Uji', BARU = 'DeltaMetric Uji', lama = resolve(`uji/sementara/rilis-0.0.1/${LAMA}-Setup-0.0.1.exe`), baru = resolve(`uji/sementara/rilis-0.0.2/${BARU}-Setup-0.0.2.exe`), KE = resolve('uji/sementara/pasang'), EXE_LAMA = join(KE, `${LAMA}.exe`), EXE = join(KE, `${BARU}.exe`), HENTI = resolve('uji/sementara/henti-installer'), DATA = join(process.env.APPDATA!, BARU), TANDA = join(DATA, 'uji-installer.txt');
+const LAMA = 'Sektor Uji', BARU = 'DeltaMetric Uji', lama = resolve(`uji/sementara/rilis-0.2.0/${LAMA}-Setup-0.2.0.exe`), baru = resolve(`uji/sementara/rilis-1.0.0/${BARU}-Setup-1.0.0.exe`), KE = resolve('uji/sementara/pasang'), EXE_LAMA = join(KE, `${LAMA}.exe`), EXE = join(KE, `${BARU}.exe`), HENTI = resolve('uji/sementara/henti-installer'), DATA = join(process.env.APPDATA!, BARU), TANDA = join(DATA, 'uji-installer.txt');
 let gagal = 0; const cek = (n: string, x: unknown, sah: boolean) => { console.log(sah ? 'ok   ' : 'GAGAL', n, JSON.stringify(x)); if (!sah) gagal++; }, tidur = (n: number) => new Promise((r) => setTimeout(r, n));
 /** Semua yang perlu diketahui dari Windows dalam satu panggilan; tiap PowerShell yang dibuka memakan hampir satu detik. */
 interface Keadaan { proses: number; pintasan: string[]; terdaftar: string[]; versi: string }
@@ -23,12 +23,12 @@ const mula = keadaan(); if (mula.proses || mula.terdaftar.length || mula.pintasa
 const adaData = existsSync(DATA); rmSync(KE, { recursive: true, force: true }); rmSync(HENTI, { force: true });
 const saksi = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'alat/desktop/saksi.ps1', '-Exe', EXE, '-Berhenti', HENTI, '-Nama', [lama, baru].map((x) => basename(x, '.exe')).concat(`Uninstall ${LAMA}`, `Uninstall ${BARU}`, 'Un_A', LAMA).join()], { windowsHide: true }); let kata = ''; saksi.stdout.on('data', (d) => { kata += d; }); const saksiSelesai = new Promise((r) => saksi.on('exit', r)); await tidur(1500);
 try {
-  let t = Date.now(); cek('pasang versi lama', await jalan(lama, `/S /D=${KE}`), existsSync(EXE_LAMA)); const l1 = (Date.now() - t) / 1000; await tidur(1500); const a = keadaan(); cek('versi, detik', [a.versi, l1], a.versi.startsWith('0.0.1'));
+  let t = Date.now(); cek('pasang versi lama', await jalan(lama, `/S /D=${KE}`), existsSync(EXE_LAMA)); const l1 = (Date.now() - t) / 1000; await tidur(1500); const a = keadaan(); cek('versi, detik', [a.versi, l1], a.versi.startsWith('0.2.0'));
   cek('tidak membuka aplikasi sesudah dipasang', a.proses, a.proses === 0); cek('pintasan di desktop dan Start', a.pintasan, a.pintasan.length === 2 && a.pintasan.every((x) => x.toLowerCase() === EXE_LAMA.toLowerCase())); cek('terdaftar untuk dicopot', a.terdaftar, a.terdaftar.length === 1 && a.terdaftar[0]!.startsWith(LAMA));
   aplikasi(EXE_LAMA, 'port'); mkdirSync(DATA, { recursive: true }); writeFileSync(TANDA, 'data penonton');
   // Aplikasi lama dibiarkan terbuka: installer yang harus menutupnya.
   const buka = spawn(EXE_LAMA, [], { stdio: 'ignore', env: { SystemRoot: process.env.SystemRoot!, windir: process.env.windir!, TEMP: process.env.TEMP!, TMP: process.env.TMP!, APPDATA: process.env.APPDATA!, LOCALAPPDATA: process.env.LOCALAPPDATA!, USERPROFILE: process.env.USERPROFILE!, PATH: `${process.env.SystemRoot}\\System32`, SEKTOR_DATA: resolve('uji/sementara/aplikasi/terbuka'), SEKTOR_PORT: '5320', SEKTOR_UJI: '1' } }); await tidur(4000); cek('aplikasi lama terbuka', keadaan().proses, buka.exitCode === null);
-  t = Date.now(); cek('pasang versi baru di atasnya', await jalan(baru, `/S /D=${KE}`), existsSync(EXE)); const l2 = (Date.now() - t) / 1000; await tidur(1500); const b = keadaan(); cek('versi, detik', [b.versi, l2], !!b.versi && b.versi !== a.versi); cek('tidak membuka aplikasi sesudah diperbarui', b.proses, b.proses === 0);
+  t = Date.now(); cek('pasang versi baru di atasnya', await jalan(baru, `/S /D=${KE}`), existsSync(EXE)); const l2 = (Date.now() - t) / 1000; await tidur(1500); const b = keadaan(); cek('versi, detik', [b.versi, l2], b.versi.startsWith('1.0.0')); cek('tidak membuka aplikasi sesudah diperbarui', b.proses, b.proses === 0);
   cek('data penonton selamat', true, readFileSync(TANDA, 'utf8') === 'data penonton'); cek('pintasan tetap dua, satu pendaftaran', [b.pintasan.length, b.terdaftar], b.pintasan.length === 2 && b.pintasan.every((x) => x.toLowerCase() === EXE.toLowerCase()) && b.terdaftar.length === 1 && b.terdaftar[0]!.startsWith(BARU)); cek('tidak ada sisa bernama lama', readdirSync(KE).filter((x) => x.includes(LAMA)), !readdirSync(KE).some((x) => x.includes(LAMA)));
   const salinan = (k: string) => existsSync(join(process.env.LOCALAPPDATA!, `${k}-updater`)); cek('salinan installer lama dibuang', true, !salinan('sektor-uji'));
   aplikasi(EXE);

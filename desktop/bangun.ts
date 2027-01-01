@@ -1,7 +1,7 @@
 /**
  * Merakit aplikasi ke dist/app lalu membuat installer di rilis/. Pakai: node desktop/bangun.ts [--folder]
  * --folder: tanpa installer, hanya aplikasi yang siap dijalankan di rilis/win-unpacked.
- * --uji-versi=0.0.1 --uji-nama="Sektor Uji": installer bernomor dan bernama lain di uji/sementara/rilis-0.0.1, untuk menguji pembaruan dan pergantian nama.
+ * --uji-versi=0.2.0 --uji-nama="Sektor Uji": installer bernomor dan bernama lain di uji/sementara/rilis-0.2.0, untuk menguji pembaruan dan pergantian nama.
  *   Identitasnya bagi Windows selalu berbeda, jadi aplikasi yang sungguhan dipakai pemakai tidak tersentuh. Memakai dist/web yang sudah ada.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
