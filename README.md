@@ -10,6 +10,10 @@ https://github.com/user-attachments/assets/4f691605-874c-47a7-a645-6a5605234042
 
 <p align="center"><sub>Videonya tidak muncul? <a href="docs/media/DeltaMetric.mp4">Buka berkasnya di sini</a>.</sub></p>
 
+<!-- dukungan:atas -->
+<p align="center"><a href="https://trakteer.id/aristo_budiman"><img src="docs/dukung.svg" width="300" height="60" alt="Traktir pembuatnya"></a><br><sub>DeltaMetric tetap gratis, dengan atau tanpa traktiran.</sub></p>
+<!-- /dukungan -->
+
 ## Seluruh balapan dalam satu layar
 
 Jarak antar mobil digambar sesuai skala, jadi kamu langsung melihat siapa yang mendekat dan berapa cepat. Mobil bayangan menunjukkan posisi pembalap pilihanmu bila ia masuk pit sekarang.
@@ -56,10 +60,16 @@ Untuk Windows 10 dan 11. Windows bisa menampilkan peringatan saat pertama dibuka
 
 **Supaya jelas:** saat live, letak mobil di sirkuit adalah taksiran, karena GPS-nya hanya untuk pelanggan F1 TV. Di putar ulang, GPS-nya asli. [Selengkapnya](docs/PANDUAN.md#yang-perlu-kamu-tahu).
 
+<!-- dukungan:akhir -->
+## Dukung DeltaMetric
+
+DeltaMetric dibuat dan dirawat satu orang di waktu luangnya. Kalau terbantu, kamu bisa mentraktir pembuatnya.
+
+<p align="center"><a href="https://trakteer.id/aristo_budiman"><img src="docs/dukung.svg" width="300" height="60" alt="Traktir pembuatnya"></a></p>
+<!-- /dukungan -->
+
 ---
 
 DeltaMetric proyek penggemar yang tidak resmi dan nonkomersial. Tidak terkait dengan Formula 1, FIA, atau tim mana pun. Data sesi lama dari [OpenF1](https://openf1.org), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Model mobil 3D: "F1 2026 concept" oleh [Qvist_designs](https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42), dimodifikasi, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-Terbantu oleh DeltaMetric? Kamu bisa [mentraktir pembuatnya](https://trakteer.id/aristo_budiman). <!-- dukungan -->
 
 [Panduan](docs/PANDUAN.md) · [Riwayat versi](CHANGELOG.md) · [Lisensi dan kredit](docs/LISENSI.md) · [Pengembangan](docs/PENGEMBANGAN.md)

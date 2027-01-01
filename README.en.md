@@ -10,6 +10,10 @@ https://github.com/user-attachments/assets/4f691605-874c-47a7-a645-6a5605234042
 
 <p align="center"><sub>Video not showing? <a href="docs/media/DeltaMetric.mp4">Open the file here</a>.</sub></p>
 
+<!-- dukungan:atas -->
+<p align="center"><a href="https://trakteer.id/aristo_budiman"><img src="docs/support.svg" width="300" height="60" alt="Support the maker"></a><br><sub>DeltaMetric stays free either way.</sub></p>
+<!-- /dukungan -->
+
 ## The whole race on one screen
 
 Gaps are drawn to scale, so you see at a glance who is closing in and how fast. A ghost car shows where your driver would rejoin if they pitted right now.
@@ -50,10 +54,16 @@ For Windows 10 and 11. The app itself is in Indonesian for now. Windows may show
 
 **To be clear:** during live sessions, car positions on the track are estimates, because the GPS data is reserved for F1 TV subscribers. Replays use real GPS.
 
+<!-- dukungan:akhir -->
+## Support DeltaMetric
+
+DeltaMetric is made and looked after by one person in their spare time. If it helps you, you can buy them a coffee.
+
+<p align="center"><a href="https://trakteer.id/aristo_budiman"><img src="docs/support.svg" width="300" height="60" alt="Support the maker"></a></p>
+<!-- /dukungan -->
+
 ---
 
 DeltaMetric is an unofficial, non-commercial fan project. It is not affiliated with Formula 1, the FIA, or any team. Past session data from [OpenF1](https://openf1.org), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). 3D car model: "F1 2026 concept" by [Qvist_designs](https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42), modified, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-Did DeltaMetric help you? You can [treat its maker](https://trakteer.id/aristo_budiman). <!-- dukungan -->
 
 [Guide (Indonesian)](docs/PANDUAN.md) · [Changelog](CHANGELOG.md) · [Licenses and credits](docs/LISENSI.md) · [Development](docs/PENGEMBANGAN.md)

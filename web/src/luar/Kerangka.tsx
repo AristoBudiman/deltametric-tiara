@@ -1,5 +1,5 @@
 /** Kerangka di luar sesi: jalan ke semua tempat, dan hitung mundur ke sesi berikutnya. */
-import { Tanda, TandaNama } from '../bersama/Merek.tsx';
+import { PintuDukung, Tanda, TandaNama } from '../bersama/Merek.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { lamaTeks, sesiBerikut, sesiSekitar, type SesiKalender } from '../../../inti/jadwal.ts';
 import { HP, useLayar } from '../bersama/pakai.ts';
@@ -26,5 +26,5 @@ function KabarLive({ sesi, aktif }: { sesi: SesiKalender[] | null; aktif: boolea
 export function Kerangka({ tempat, live, aktif = null, malam, tukar, children }: { tempat: string; aktif?: boolean | null; /** Ada sesi yang sedang diikuti. */ live: boolean; malam: boolean; tukar: () => void; children: ReactNode }) {
   const hp = useLayar(HP), { sesi } = useJadwal();
   const nav = <nav className={hp ? 'tab' : 'luar-nav'} aria-label="Tempat">{live && <a href={ke('live')} className="nav-live">Live</a>}{TEMPAT.map(([k, n]) => <a key={k} href={ke(k)} aria-current={tempat === k ? 'page' : undefined}>{n}</a>)}</nav>;
-  return <main className={`layar luar ${hp ? 'hp' : 'pc'}`}><header className="kepala luar-kepala">{hp ? <Tanda /> : <><TandaNama />{nav}</>}<Mundur sesi={sesi} /><button className="tombol" onClick={tukar} aria-pressed={malam}>Malam</button></header>{WEB && !live && <KabarLive sesi={sesi} aktif={aktif} />}<div className="luar-isi">{children}</div>{hp && nav}</main>;
+  return <main className={`layar luar ${hp ? 'hp' : 'pc'}`}><header className="kepala luar-kepala">{hp ? <Tanda /> : <><TandaNama />{nav}</>}<Mundur sesi={sesi} /><PintuDukung /><button className="tombol" onClick={tukar} aria-pressed={malam}>Malam</button></header>{WEB && !live && <KabarLive sesi={sesi} aktif={aktif} />}<div className="luar-isi">{children}</div>{hp && nav}</main>;
 }

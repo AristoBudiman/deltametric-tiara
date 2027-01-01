@@ -1,8 +1,9 @@
 /** Menonton di HP, logo tim, pilihan tampilan, rekaman, dan keterangan sumber. */
-import { DUKUNG, NAMA, TandaNama } from '../bersama/Merek.tsx';
+import { DUKUNG, NAMA, TandaNama, TombolDukung } from '../bersama/Merek.tsx';
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { tim } from '../../../inti/tim.ts';
+import { version } from '../../../package.json';
 import { HP, useLayar } from '../bersama/pakai.ts';
 import { ISTILAH } from '../bersama/istilah.ts';
 import { ke } from '../bersama/rute.ts';
@@ -19,7 +20,7 @@ import { bacaZip } from './zip.ts';
 const API = `${import.meta.env.BASE_URL}api/`, KEPALA = { 'X-Sektor': '1' }, TIM = ['mclaren', 'ferrari', 'mercedes', 'red-bull', 'racing-bulls', 'aston-martin', 'alpine', 'williams', 'haas', 'audi', 'cadillac'];
 export function Atur() {
   const [k, setK] = useState<{ hp: boolean } | null>(null); useEffect(() => { if (!WEB) void fetch(`${API}keadaan`).then((r) => r.json()).then(setK).catch(() => {}); }, []); const laptop = k?.hp === false;
-  return <div className="cerita gulir atur" data-gulir><section className="cerita-buka"><h1>Lainnya</h1></section>{laptop && <Hp />}<PilihTema /><AturBeri /><Tampilan />{laptop && <Logo />}{WEB ? <Windows /> : <Rekaman />}<Istilah /><Tentang /></div>;
+  return <div className="cerita gulir atur" data-gulir><section className="cerita-buka"><h1>Lainnya</h1></section><Singkat />{laptop && <Hp />}<PilihTema /><AturBeri /><Tampilan />{laptop && <Logo />}{WEB ? <Windows /> : <Rekaman />}<Istilah /><Tentang /></div>;
 }
 function Windows() { return <section><h2>Aplikasi Windows</h2><p>Versi web menyimpan beberapa balapan terakhir. Semua sesi lama, rekaman live, dan logo tim milikmu sendiri ada di <a href={UNDUH} target="_blank" rel="noreferrer">aplikasi Windows</a>, gratis.</p></section>; }
 interface Pintu { alamat: string[]; tersambung: number }
@@ -56,8 +57,10 @@ function Rekaman() {
   return <section><h2>Rekaman live</h2>{r.length ? <ul className="rekaman">{r.map((x) => <li key={x.nama}><a href={ke('rekaman', x.nama)}>{x.nama.replace(/\.jsonl(\.gz)?$/, '').replace(/-/g, ' ')}</a><span className="redup">{(x.ukuran / 1e6).toFixed(1)} MB</span></li>)}</ul> : <p>Setiap sesi yang ditonton live terekam sendiri dan muncul di sini. Belum ada satu pun.</p>}</section>;
 }
 function Istilah() { return <section><h2>Istilah</h2><p>Istilah yang bergaris titik-titik di layar mana pun juga bisa disentuh untuk penjelasannya.</p><dl className="istilah">{Object.values(ISTILAH).filter(([n], i, a) => a.findIndex(([m]) => m === n) === i).sort((a, b) => a[0].localeCompare(b[0])).map(([n, x]) => <div key={n}><dt>{n}</dt><dd>{x}</dd></div>)}</dl></section>; }
+/** Nama, versi, dan dukungan di paling atas; keterangan panjangnya di akhir halaman. */
+function Singkat() { return <section className="tentang-singkat" aria-label="Tentang"><p className="tentang-nama"><TandaNama ukuran={48} /></p><p>Versi {version}, oleh Tiara</p>{DUKUNG && <><TombolDukung /><p className="redup">{NAMA} tetap gratis. Traktiran sepenuhnya sukarela dan tidak membuka fitur apa pun.</p></>}</section>; }
 function Tentang() {
-  return <section className="tentang"><h2>Tentang</h2><p className="tentang-nama"><TandaNama ukuran={56} /></p><p>oleh Tiara</p><p>{NAMA} adalah proyek pribadi yang tidak resmi. Tidak terkait dengan Formula 1, FIA, atau tim mana pun, nonkomersial, dan tidak untuk dijual. F1, nama tim, dan nama ajang adalah milik pemiliknya masing-masing.</p>{DUKUNG && <p>Terbantu oleh {NAMA}? Kamu bisa <a href={DUKUNG} target="_blank" rel="noreferrer">mentraktir pembuatnya</a>. Sukarela, dan tidak membuka fitur apa pun.</p>}
+  return <section className="tentang"><h2>Sumber data dan lisensi</h2><p>{NAMA} adalah proyek pribadi yang tidak resmi. Tidak terkait dengan Formula 1, FIA, atau tim mana pun, nonkomersial, dan tidak untuk dijual. F1, nama tim, dan nama ajang adalah milik pemiliknya masing-masing.</p>
     <h3>Data</h3><p>Data live dari aliran live timing resmi F1. Sesi lama, GPS, dan telemetri dari <a href="https://openf1.org" target="_blank" rel="noreferrer">OpenF1</a> (CC BY-NC-SA 4.0). Hasil musim dari <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noreferrer">Jolpica-F1</a>. Prakiraan hujan dari <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a> (CC BY 4.0). Peta dua dimensi dari bacinger/f1-circuits (MIT).</p>
     <h3>Mobil 3D</h3><p>Berdasarkan “F1 2026 concept (polygon model)” oleh <a href="https://sketchfab.com/Qvist_Designs" target="_blank" rel="noreferrer">Qvist_designs</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Disederhanakan, roda dibuat ulang, dan diwarnai menurut tim.</p>
     <h3>Ketinggian Portimão dan Istanbul</h3><p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>

@@ -4,6 +4,7 @@
 
 - Layar terbuka lebih cepat: klasemen dan angka tampil lebih dulu, lintasan 3D menyusul.
 - Selama 3D dimuat, peta dua dimensi sudah memperlihatkan letak mobil.
+- Nama, versi, dan tombol untuk mentraktir pembuatnya ada di bagian atas Lainnya.
 - Kode untuk versi web sudah ada di repo ini, beserta relay untuk live. Versi webnya sendiri belum terbit.
 
 ## 0.2.0, 30 Desember 2026

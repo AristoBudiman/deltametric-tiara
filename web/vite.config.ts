@@ -51,6 +51,8 @@ const rekamanUji: Plugin = {
 /** Nama dari aplikasi.json ke judul halaman. */
 const nama: Plugin = { name: 'nama', transformIndexHtml: (h) => h.replaceAll('%NAMA%', JSON.parse(readFileSync(akar('aplikasi.json'), 'utf8')).nama) };
 
+/** Hanya alamat https yang diterima; yang kosong tidak menampilkan apa pun. */
+const tautanDukungan = () => { const x = String(JSON.parse(readFileSync(akar('aplikasi.json'), 'utf8')).dukung ?? ''); return x.startsWith('https://') ? x : ''; };
 /** Versi web dibangun dengan `node alat/web/bangun.ts`, yang juga membuat data statisnya. */
 const WEB = process.env.SEKTOR_WEB === '1';
 const halamanWeb: Plugin = { name: 'halaman-web', transformIndexHtml: () => [
@@ -63,7 +65,7 @@ const halamanWeb: Plugin = { name: 'halaman-web', transformIndexHtml: () => [
 
 export default defineConfig({
   define: {
-    'import.meta.env.VITE_TANPA_DUKUNGAN': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN ?? ''),
+    'import.meta.env.VITE_DUKUNG': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN === '1' ? '' : tautanDukungan()),
     'import.meta.env.VITE_WEB': JSON.stringify(WEB ? '1' : ''), 'import.meta.env.VITE_RELAY': JSON.stringify(process.env.SEKTOR_RELAY ?? ''),
   },
   base: './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji, ...(WEB ? [halamanWeb] : [])],
