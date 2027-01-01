@@ -54,4 +54,6 @@ For Windows 10 and 11. The app itself is in Indonesian for now. Windows may show
 
 DeltaMetric is an unofficial, non-commercial fan project. It is not affiliated with Formula 1, the FIA, or any team. Past session data from [OpenF1](https://openf1.org), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). 3D car model: "F1 2026 concept" by [Qvist_designs](https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42), modified, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+Did DeltaMetric help you? You can [treat its maker](https://trakteer.id/aristo_budiman). <!-- dukungan -->
+
 [Guide (Indonesian)](docs/PANDUAN.md) · [Changelog](CHANGELOG.md) · [Licenses and credits](docs/LISENSI.md) · [Development](docs/PENGEMBANGAN.md)

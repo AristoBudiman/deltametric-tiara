@@ -1,5 +1,5 @@
 /** Menonton di HP, logo tim, pilihan tampilan, rekaman, dan keterangan sumber. */
-import { NAMA, TandaNama } from '../bersama/Merek.tsx';
+import { DUKUNG, NAMA, TandaNama } from '../bersama/Merek.tsx';
 import qrcode from 'qrcode-generator';
 import { useEffect, useRef, useState } from 'react';
 import { tim } from '../../../inti/tim.ts';
@@ -55,7 +55,7 @@ function Rekaman() {
 }
 function Istilah() { return <section><h2>Istilah</h2><p>Istilah yang bergaris titik-titik di layar mana pun juga bisa disentuh untuk penjelasannya.</p><dl className="istilah">{Object.values(ISTILAH).filter(([n], i, a) => a.findIndex(([m]) => m === n) === i).sort((a, b) => a[0].localeCompare(b[0])).map(([n, x]) => <div key={n}><dt>{n}</dt><dd>{x}</dd></div>)}</dl></section>; }
 function Tentang() {
-  return <section className="tentang"><h2>Tentang</h2><p className="tentang-nama"><TandaNama ukuran={56} /></p><p>oleh Tiara</p><p>{NAMA} adalah proyek pribadi yang tidak resmi. Tidak terkait dengan Formula 1, FIA, atau tim mana pun, dan tidak untuk dijual. F1, nama tim, dan nama ajang adalah milik pemiliknya masing-masing.</p>
+  return <section className="tentang"><h2>Tentang</h2><p className="tentang-nama"><TandaNama ukuran={56} /></p><p>oleh Tiara</p><p>{NAMA} adalah proyek pribadi yang tidak resmi. Tidak terkait dengan Formula 1, FIA, atau tim mana pun, dan tidak untuk dijual. F1, nama tim, dan nama ajang adalah milik pemiliknya masing-masing.</p>{DUKUNG && <p>Terbantu oleh {NAMA}? Kamu bisa <a href={DUKUNG} target="_blank" rel="noreferrer">mentraktir pembuatnya</a>. Sukarela, dan tidak membuka fitur apa pun.</p>}
     <h3>Data</h3><p>Data live dari aliran live timing resmi F1. Sesi lama, GPS, dan telemetri dari <a href="https://openf1.org" target="_blank" rel="noreferrer">OpenF1</a> (CC BY-NC-SA 4.0). Hasil musim dari <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noreferrer">Jolpica-F1</a>. Prakiraan hujan dari <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a> (CC BY 4.0). Peta dua dimensi dari bacinger/f1-circuits (MIT).</p>
     <h3>Mobil 3D</h3><p>Berdasarkan “F1 2026 concept (polygon model)” oleh <a href="https://sketchfab.com/Qvist_Designs" target="_blank" rel="noreferrer">Qvist_designs</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Disederhanakan, roda dibuat ulang, dan diwarnai menurut tim.</p>
     <h3>Ketinggian Portimão dan Istanbul</h3><p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>

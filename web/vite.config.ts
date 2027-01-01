@@ -52,6 +52,7 @@ const rekamanUji: Plugin = {
 const nama: Plugin = { name: 'nama', transformIndexHtml: (h) => h.replaceAll('%NAMA%', JSON.parse(readFileSync(akar('aplikasi.json'), 'utf8')).nama) };
 
 export default defineConfig({
+  define: { 'import.meta.env.VITE_TANPA_DUKUNGAN': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN ?? '') },
   base: './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji],
   build: { outDir: akar('dist/web'), emptyOutDir: true, chunkSizeWarningLimit: 1500 },
   server: { port: 5290, strictPort: true, fs: { allow: [akar('.')] } },

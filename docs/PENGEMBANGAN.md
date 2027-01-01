@@ -32,7 +32,7 @@ Memeriksa tipe dan menjalankan semua uji. Sebagian uji memakai rekaman siaran F1
 node desktop/bangun.ts
 ```
 
-Hasilnya di `rilis/`.
+Hasilnya di `rilis/`. Tautan dukungan ada di `aplikasi.json` (`dukung`); kosongkan, atau bangun dengan `SEKTOR_TANPA_DUKUNGAN=1`, untuk menghilangkannya.
 
 ## Susunan folder
 

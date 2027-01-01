@@ -60,4 +60,6 @@ Untuk Windows 10 dan 11. Windows bisa menampilkan peringatan saat pertama dibuka
 
 DeltaMetric proyek penggemar yang tidak resmi dan nonkomersial. Tidak terkait dengan Formula 1, FIA, atau tim mana pun. Data sesi lama dari [OpenF1](https://openf1.org), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Model mobil 3D: "F1 2026 concept" oleh [Qvist_designs](https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42), dimodifikasi, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+Terbantu oleh DeltaMetric? Kamu bisa [mentraktir pembuatnya](https://trakteer.id/aristo_budiman). <!-- dukungan -->
+
 [Panduan](docs/PANDUAN.md) · [Riwayat versi](CHANGELOG.md) · [Lisensi dan kredit](docs/LISENSI.md) · [Pengembangan](docs/PENGEMBANGAN.md)
