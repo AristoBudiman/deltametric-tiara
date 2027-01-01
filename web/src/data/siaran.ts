@@ -25,6 +25,8 @@ export class Siaran {
   live: JamAliran | null = null;
   /** GPS dan telemetri asli, hanya untuk sesi lama dan baru ada sesudah diunduh. */
   gps: JejakGps | null = null; telemetri: JejakTelemetri | null = null; jejakGagal = false;
+  /** Versi web: detik dari kejadian di lintasan sampai F1 mengirimkannya. */
+  jedaSumber: number | null = null;
   /** Tunda siaran, detik. */
   tunda = 0;
   #gerak = new Map<string, Gerak>();
@@ -100,6 +102,8 @@ export class Siaran {
     return { ...this.lintasan.titik(S), arah: this.lintasan.arah(S), S, jalur: t.jalur, yakin: t.yakin };
   }
 
+  /** Riwayat lengkap menyusul sesudah layar terisi dari keadaan terkini. */
+  lengkapi(pesan: Pesan[]): void { this.pemutar.ganti(pesan); this.#gerak.clear(); this.#klasemen = 0; this.maju(0); }
   lompat(ke: number): void { this.pemutar.lompat(ke); this.#gerak.clear(); this.letak.clear(); this.#klasemen = 0; this.maju(0); }
   protected kabari(): void { this.versi++; for (const f of this.#dengar) f(); }
   /** Kejadian yang baru lewat saat jam berjalan; lompatan tidak memanggilnya. */

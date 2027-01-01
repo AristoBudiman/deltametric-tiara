@@ -3,7 +3,7 @@ import { JamAliran, PenjahitLive } from '../../../inti/arus-live.ts';
 import type { StatusSambungan } from '../../../inti/sumber/f1.ts';
 import { muatSirkuit, Siaran } from './siaran.ts';
 
-export interface Kabar { siaran: Siaran | null; /** Sambungan layar ini ke server. */ server: boolean; /** Sambungan server ke F1. */ f1: StatusSambungan | null }
+export interface Kabar { siaran: Siaran | null; /** Sambungan layar ini ke server. */ server: boolean; /** Sambungan server ke F1. */ f1: StatusSambungan | null; /** Versi web: live dinyalakan pemiliknya? Null selama belum tahu. */ aktif?: boolean | null }
 const JEDA = [500, 1000, 2000, 4000, 8000];
 
 /** Mulai mengikuti. `kabar` dipanggil saat sesi baru siap atau sambungan berubah. Mengembalikan penghenti. */

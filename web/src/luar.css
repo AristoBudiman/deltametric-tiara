@@ -67,3 +67,4 @@ html[data-ganti-tema] * { view-transition-name: none !important; }
 
 /* Lisensi di halaman Tentang */
 .lisensi { margin-top: 14px; overflow-wrap: anywhere; } .lisensi h4 { margin: 22px 0 6px; font-size: 1.0625rem; font-weight: 700; } .lisensi ul { list-style: none; padding: 0; margin: 0; } .lisensi li { padding: 8px 0; border-top: 1px solid var(--garis); } .lisensi li > * { display: block; } .lisensi li > span { color: var(--redup); } .lisensi blockquote { margin: 0; } .lisensi blockquote p { margin: 0 0 10px; }
+.kabar-live { margin: 0; padding: 10px 20px; background: var(--p-kertas-2); border-bottom: 1px solid var(--p-garis); font-size: 15px; }

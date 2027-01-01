@@ -10,6 +10,7 @@ import { useSiaran } from '../bersama/pakai.ts';
 import { belumMulai, cuaca, lapKini, lapTeks, namaBagian, suasana } from '../bersama/tulis.ts';
 import { KOMPON } from '../bersama/warna.ts';
 import { ke } from '../bersama/rute.ts';
+import { WEB } from '../data/web.ts';
 import { TEMPAT } from '../luar/Kerangka.tsx';
 import { Tunda } from './Tunda.tsx';
 import type { Siaran } from '../data/siaran.ts';
@@ -38,7 +39,7 @@ export interface Sambungan { server: boolean; f1: StatusSambungan | null }
 /** Angka lama tidak boleh terlihat seperti baru. F1 mengirim tanda hidup tiap 15 detik, jadi diam lebih dari itu berarti ada yang putus. */
 function basi(s: Siaran, x: Sambungan): string {
   if (!s.live) return '';
-  if (!x.server) return 'Terputus dari laptop, menyambung lagi';
+  if (!x.server) return WEB ? 'Terputus, menyambung lagi' : 'Terputus dari laptop, menyambung lagi';
   const d = Math.floor(s.diam), lama = d < 90 ? `${d} detik` : `${Math.floor(d / 60)} menit`;
   if (x.f1 && x.f1.keadaan !== 'tersambung') return `Terputus dari F1, menyambung lagi. Data ${lama} lalu`;
   return d > 20 && suasana(s.sesi).kunci !== 'selesai' ? `Data berhenti ${lama} lalu` : '';
@@ -54,6 +55,7 @@ export function Kepala({ malam, tukar, hp, server, f1, susunan }: { malam: boole
       {j === 'race' ? <p className="kepala-lap">{!hp && <span>Lap</span>}<strong className="besar">{lap}</strong><span>{hp ? `/${total}` : `dari ${total}`}</span></p>
         : <p className="kepala-lap">{bagian && <span>{namaBagian(s.sesi)}</span>}<strong className="besar">{sisa === null ? '' : jam(sisa)}</strong>{!hp && <span>tersisa</span>}</p>}
       <p className="kepala-kini"><span role="status" hidden={su.kunci === 'hijau' && hp}>{status}</span><b>{kalimat}</b></p>
+      {WEB && s.live && !putus && s.jedaSumber !== null && !hp && <p className="kepala-cuaca" title="Dari kejadian di lintasan sampai F1 mengirimkan datanya">Jeda sumber F1 {s.jedaSumber.toFixed(1)} detik</p>}
       {putus && <p className="kepala-putus" role="alert">{putus}</p>}
       {c && (hp ? c.hujan && <p className="kepala-cuaca">Hujan</p> : <p className="kepala-cuaca">{c.hujan ? 'Hujan' : 'Tidak hujan'}, udara {c.udara}, aspal {c.aspal}</p>)}
       <div className="kepala-aksi"><Tunda hp={hp} />{susunan}{hp ? <><button className="tombol" popoverTarget="menu-hp">Menu</button><nav id="menu-hp" popover="auto" className="lembar menu-hp" aria-label="Tempat lain">{TEMPAT.map(([k, n]) => <a key={k} href={ke(k)}>{n}</a>)}<button onClick={tukar} aria-pressed={malam}>{malam ? 'Pakai tampilan siang' : 'Pakai tampilan malam'}</button></nav></> : <><a className="tombol" href={ke('terakhir')}>Race terakhir</a><a className="tombol" href={ke('jadwal')}>Jadwal</a><a className="tombol" href={ke('atur')}>Lainnya</a><button className="tombol" onClick={tukar} aria-pressed={malam}>Malam</button></>}</div>

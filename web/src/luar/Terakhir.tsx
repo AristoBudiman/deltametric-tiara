@@ -13,9 +13,9 @@ import { TandaTim } from '../bersama/TandaTim.tsx';
 import { tulisGap } from '../bersama/tulis.ts';
 import { muatCerita, useJadwal, type SiaranCerita } from '../data/arsip.ts';
 import { useSetelan } from '../data/setelan.ts';
-import { ruang } from '../maket/bentuk3d.ts';
 import type { Pandangan, Tepi } from '../maket/Kamera.tsx';
-import { Maket } from '../maket/Maket.tsx';
+import { MaketCerita } from '../maket/malas.tsx';
+import { WEB } from '../data/web.ts';
 import { Garis, type Seri } from '../panel/Garis.tsx';
 import { Musim } from '../panel/Musim.tsx';
 import { Strategi } from '../panel/Strategi.tsx';
@@ -27,9 +27,9 @@ export function Terakhir({ kunci }: { kunci?: number }) {
   const race = useMemo(() => sesi?.filter((s) => raceUtama(s) && !s.batal && s.akhir < kini).sort((a, b) => a.mulai - b.mulai) ?? [], [sesi, kini]), x = kunci ? sesi?.find((s) => s.kunci === kunci) ?? null : sesi ? balapanTerakhir(sesi, kini) : null, i = race.findIndex((s) => s.kunci === x?.kunci), sebelum = race[i - 1], sesudah = i >= 0 ? race[i + 1] : undefined, tutup = rahasia && !buka;
   useEffect(() => { setC(null); setSalah(''); setBuka(false); }, [x?.kunci]);
   useEffect(() => { if (!x || tutup) return; let hidup = true; muatCerita(x.kunci).then((v) => { if (hidup) setC(v); }, (e) => { if (hidup) setSalah(String(e.message ?? e)); }); return () => { hidup = false; }; }, [x?.kunci, tutup]);
-  if (galat) return <div className="luar-pesan"><h1>Kalender belum bisa diambil</h1><p>Laptop perlu internet sekali untuk mengunduhnya dari OpenF1.</p><button className="tombol" onClick={ulang}>Coba lagi</button></div>;
+  if (galat) return <div className="luar-pesan"><h1>Kalender belum bisa diambil</h1><p>{WEB ? 'Periksa sambungan internetmu.' : 'Laptop perlu internet sekali untuk mengunduhnya dari OpenF1.'}</p><button className="tombol" onClick={ulang}>Coba lagi</button></div>;
   if (!x) return <p className="luar-pesan">{sesi ? 'Balapan ini tidak ada di kalender.' : 'Membuka kalender…'}</p>;
-  if (tutup || salah || !c) return <div className="luar-pesan"><h1>{x.tempat}</h1><p>{tanggal.format(x.mulai)}</p>{salah ? <p>{salah}</p> : tutup ? <><p>Hasilnya disembunyikan karena mode tanpa spoiler menyala.</p><p className="luar-tombol"><button className="tombol" onClick={() => setBuka(true)}>Tampilkan hasil</button><a className="tombol" href={ke('replay', x.kunci)}>Putar ulang</a></p></> : <p role="status">Mengambil data balapan dari OpenF1. Pertama kali bisa sampai setengah menit.</p>}</div>;
+  if (tutup || salah || !c) return <div className="luar-pesan"><h1>{x.tempat}</h1><p>{tanggal.format(x.mulai)}</p>{salah ? <p>{salah}</p> : tutup ? <><p>Hasilnya disembunyikan karena mode tanpa spoiler menyala.</p><p className="luar-tombol"><button className="tombol" onClick={() => setBuka(true)}>Tampilkan hasil</button><a className="tombol" href={ke('replay', x.kunci)}>Putar ulang</a></p></> : <p role="status">{WEB ? 'Mengambil data balapan.' : 'Mengambil data balapan dari OpenF1. Pertama kali bisa sampai setengah menit.'}</p>}</div>;
   return <IsiSiaran value={c}><Laporan key={x.kunci} c={c} x={x} sebelum={sebelum} sesudah={sesudah} /></IsiSiaran>;
 }
 
@@ -51,7 +51,7 @@ function Laporan({ c, x, sebelum, sesudah }: { c: SiaranCerita; x: SesiKalender;
   // Babak yang sedang berada di sepertiga atas bacaan yang menentukan waktunya.
   useEffect(() => { const g = gulir.current!, lihat = () => { const k = g.getBoundingClientRect(), y = k.top + k.height * 0.42; let n = -1; g.querySelectorAll<HTMLElement>('[data-babak]').forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < y && r.bottom > k.top) n = Number(e.dataset.babak); }); setDi(n); }; g.addEventListener('scroll', lihat, { passive: true }); return () => g.removeEventListener('scroll', lihat); }, [c]);
   useEffect(() => { if (b?.mobil) ubah(b.mobil); else if (di < 0) ubah(menang.nomor); }, [di]);
-  const r = useMemo(() => ruang(c.lintasan), [c]), tepi: Tepi = useMemo(() => (hp ? { atas: 24, kanan: 10, bawah: 24, kiri: 10 } : { atas: 40, kanan: 30, bawah: 50, kiri: 30 }), [hp]), isi = useMemo(() => ({ pilih, ubah }), [pilih]);
+  const tepi: Tepi = useMemo(() => (hp ? { atas: 24, kanan: 10, bawah: 24, kiri: 10 } : { atas: 40, kanan: 30, bawah: 50, kiri: 30 }), [hp]), isi = useMemo(() => ({ pilih, ubah }), [pilih]);
   const sorot = useMemo(() => new Sorot(), []), lap = b?.lap ?? null, P = penalti(c.sesi), kode = (m: string) => h.baris.find((y) => y.nomor === m)?.kode ?? m;
   const fakta: [string, ReactNode][] = []; const f = (n: string, v: ReactNode) => { fakta.push([n, v]); };
   if (h.pole) f('Pole', <><b>{h.pole.kode}</b>, finis P{h.pole.posisi}</>);
@@ -62,7 +62,7 @@ function Laporan({ c, x, sebelum, sesudah }: { c: SiaranCerita; x: SesiKalender;
   const dua = h.baris[1], g = dua && dua.gap.jenis === 'detik' ? dua.gap.nilai : null;
   return (
     <IsiPilihan value={isi}><IsiSorot value={sorot}>
-      <div className="cerita-maket"><Maket r={r} tepi={tepi} pandangan={pandangan} ubahPandangan={setP} su="hijau" /><p className="maket-catatan" data-larang>{di < 0 && sapu === null ? 'Menuju finis' : `Lap ${sapu ?? lap ?? 1}`}. {hp ? 'Posisi taksiran' : 'Posisi di antara dua garis finis taksiran.'}</p>{pandangan.jenis !== 'seluruh' && <div className="maket-kendali" data-larang><button onClick={() => setP({ jenis: 'seluruh' })}>Lihat seluruhnya</button></div>}</div>
+      <div className="cerita-maket"><MaketCerita l={c.lintasan} tepi={tepi} pandangan={pandangan} ubah={setP} /><p className="maket-catatan" data-larang>{di < 0 && sapu === null ? 'Menuju finis' : `Lap ${sapu ?? lap ?? 1}`}. {hp ? 'Posisi taksiran' : 'Posisi di antara dua garis finis taksiran.'}</p>{pandangan.jenis !== 'seluruh' && <div className="maket-kendali" data-larang><button onClick={() => setP({ jenis: 'seluruh' })}>Lihat seluruhnya</button></div>}</div>
       <div className="cerita gulir" ref={gulir} data-gulir>
         <section className="cerita-buka"><h1>{x.tempat}</h1><p className="cerita-kapan">{tanggal.format(x.mulai)}</p><p className="cerita-menang">{menang.nama} menang{g !== null ? `, ${g.toFixed(g < 10 ? 3 : 1)} detik di depan ${dua!.nama}` : ''}.</p><JalanFinis h={h} />
           <ol className="podium">{h.baris.slice(0, 3).map((y) => <li key={y.nomor}><strong>{y.posisi}</strong><TandaTim nama={y.tim} warna={y.warna} tinggi={26} /><span><b>{y.nama}</b><small>{y.grid ? `Mulai P${y.grid}` : 'Mulai dari pit lane'}, {y.stop} stop</small></span></li>)}</ol>

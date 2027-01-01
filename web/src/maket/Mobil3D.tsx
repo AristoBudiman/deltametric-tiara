@@ -5,6 +5,7 @@ import { useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { Ruang } from './bentuk3d.ts';
 import { IsiSiaran } from '../bersama/pakai.ts';
+import { RINGAN } from '../data/web.ts';
 import { KOMPON, warnaTim } from '../bersama/warna.ts';
 
 const ASET = import.meta.env.BASE_URL;
@@ -21,7 +22,7 @@ export function skalaMobil(kamera: THREE.Camera, pos: THREE.Vector3, tinggi: num
 }
 
 export function Mobil3D({ r, gaya, rinci = true, bayang = true, depan = false }: { r: Ruang; gaya: GayaMobil; rinci?: boolean; bayang?: boolean; /** Digambar di atas lembar lensa. */ depan?: boolean }) {
-  const s = useContext(IsiSiaran), kecil = useGLTF(`${ASET}mobil/mobil-kecil.glb`), jauh = useGLTF(`${ASET}mobil/mobil-jauh.glb`);
+  const s = useContext(IsiSiaran), kecil = useGLTF(`${ASET}mobil/mobil-kecil.glb`), jauh = RINGAN ? null : useGLTF(`${ASET}mobil/mobil-jauh.glb`);
   const inst = useRef<THREE.InstancedMesh>(null), kelompok = useRef<THREE.Group>(null);
   const { geo, bahan } = useMemo(() => {
     let g: THREE.BufferGeometry | null = null;
@@ -39,7 +40,7 @@ export function Mobil3D({ r, gaya, rinci = true, bayang = true, depan = false }:
     return { geo: g!, bahan: m };
   }, [kecil]);
   /** Beberapa salinan model rinci yang dipinjam mobil terdekat. */
-  const dekat = useMemo(() => Array.from({ length: 4 }, () => {
+  const dekat = useMemo(() => (!jauh ? [] : Array.from({ length: 4 }, () => {
     const o = jauh.scene.clone(true), cat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.05 }), pita = new THREE.MeshStandardMaterial({ roughness: 0.6 }), roda: THREE.Object3D[] = [];
     o.traverse((x) => {
       if (/^Roda_/.test(x.name)) roda.push(x);
@@ -49,7 +50,7 @@ export function Mobil3D({ r, gaya, rinci = true, bayang = true, depan = false }:
       x.castShadow = bayang;
     });
     return { o, cat, pita, roda };
-  }), [jauh, bayang]);
+  })), [jauh, bayang]);
   const putar = useRef(new Map<string, number>());
   useLayoutEffect(() => { const atur = (o: THREE.Object3D) => { o.traverse((x) => { if (!(x instanceof THREE.Mesh)) return; x.renderOrder = depan ? 14 : 0; const b = x.material as THREE.Material; if (b.transparent !== depan) { b.transparent = depan; b.needsUpdate = true; } }); }; atur(inst.current!); for (const x of dekat) atur(x.o); }, [depan, dekat, bahan]);
 
@@ -97,4 +98,4 @@ export function Mobil3D({ r, gaya, rinci = true, bayang = true, depan = false }:
     </>
   );
 }
-useGLTF.preload(`${ASET}mobil/mobil-kecil.glb`); useGLTF.preload(`${ASET}mobil/mobil-jauh.glb`);
+useGLTF.preload(`${ASET}mobil/mobil-kecil.glb`); if (!RINGAN) useGLTF.preload(`${ASET}mobil/mobil-jauh.glb`);

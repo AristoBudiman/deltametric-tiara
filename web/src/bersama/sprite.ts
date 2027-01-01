@@ -1,28 +1,21 @@
-/** Mobil dilihat dari atas, dipotret sekali dari model 3D untuk tiap warna dan kompon. Hidung ke kanan. */
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-let siap: Promise<(cat: string, pita: string) => HTMLCanvasElement> | null = null;
+/** Mobil dilihat dari atas untuk klasemen. Gambar sederhana dipakai lebih dulu; potret dari model 3D menyusul, dan di HP versi web tidak diambil sama sekali. */
+import { RINGAN, sesudahTampil } from '../data/web.ts';
 export const SPRITE = { l: 280, t: 104 };
+export type Sprite = (cat: string, pita: string) => HTMLCanvasElement;
 
-export function pembuatSprite() {
-  return (siap ??= (async () => {
-    const { scene: mobil } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}mobil/mobil-jauh.glb`);
-    const g = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-    g.setSize(SPRITE.l, SPRITE.t, false); g.toneMapping = THREE.NoToneMapping;
-    const s = new THREE.Scene(), k = new THREE.OrthographicCamera(-2.95, 2.95, 1.1, -1.1, 0.1, 20), cat = new THREE.MeshStandardMaterial({ roughness: 0.5 }), pita = new THREE.MeshBasicMaterial();
-    k.position.set(0.15, 8, 0); k.up.set(0, 0, -1); k.lookAt(0.15, 0, 0);
-    s.add(new THREE.HemisphereLight('#ffffff', '#8a8f94', 2.6)); const m = new THREE.DirectionalLight('#ffffff', 2); m.position.set(2, 5, -4); s.add(m);
-    mobil.traverse((o) => { if (o instanceof THREE.Mesh) { const n = (o.material as THREE.Material).name; if (n === 'Cat') o.material = cat; else if (n === 'Pita') o.material = pita; else if (/Karbon|CatGelap/.test(n)) o.material = new THREE.MeshStandardMaterial({ color: '#2b2f33', roughness: 0.7 }); } });
-    s.add(mobil);
-    const simpan = new Map<string, HTMLCanvasElement>();
-    return (c: string, p: string) => {
-      const kunci = c + p; let h = simpan.get(kunci);
-      if (!h) {
-        cat.color.set(c); pita.color.set(p); g.render(s, k);
-        h = document.createElement('canvas'); h.width = SPRITE.l; h.height = SPRITE.t; h.getContext('2d')!.drawImage(g.domElement, 0, 0); simpan.set(kunci, h);
-      }
-      return h;
-    };
-  })());
+const simpan = new Map<string, HTMLCanvasElement>();
+/** Siluet dengan warna tim dan kompon ban. Hidung ke kanan, ukurannya sama dengan potret 3D. */
+const sederhana: Sprite = (cat, pita) => {
+  const kunci = cat + pita, ada = simpan.get(kunci); if (ada) return ada;
+  const h = document.createElement('canvas'); h.width = SPRITE.l; h.height = SPRITE.t; const c = h.getContext('2d')!, kotak = (x: number, y: number, l: number, t: number, w: string, r = 4) => { c.fillStyle = w; c.beginPath(); c.roundRect(x, y, l, t, r); c.fill(); };
+  kotak(10, 22, 20, 60, '#2b2f33'); kotak(244, 12, 20, 80, '#2b2f33');
+  for (const [x, l] of [[34, 46], [196, 40]] as const) for (const y of [6, 76]) { kotak(x, y, l, 22, '#17191b', 6); kotak(x + l / 2 - 5, y, 10, 22, pita, 2); }
+  c.fillStyle = cat; c.beginPath(); c.moveTo(22, 42); c.lineTo(84, 34); c.lineTo(104, 20); c.lineTo(160, 24); c.lineTo(188, 42); c.lineTo(256, 46); c.lineTo(256, 58); c.lineTo(188, 62); c.lineTo(160, 80); c.lineTo(104, 84); c.lineTo(84, 70); c.lineTo(22, 62); c.closePath(); c.fill();
+  kotak(132, 42, 34, 20, '#17191b', 9); simpan.set(kunci, h); return h;
+};
+/** `pakai` dipanggil seketika dengan gambar sederhana, lalu sekali lagi bila potret 3D-nya sudah ada. Mengembalikan pembatal. */
+export function ambilSprite(pakai: (f: Sprite) => void): () => void {
+  let hidup = true; pakai(sederhana);
+  if (!RINGAN) void sesudahTampil().then(() => import('./sprite3d.ts')).then((m) => m.pembuatSprite()).then((f) => { if (hidup) pakai(f); }, () => {});
+  return () => { hidup = false; };
 }

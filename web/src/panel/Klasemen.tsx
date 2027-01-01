@@ -9,7 +9,7 @@ import type { Istilah } from '../bersama/istilah.ts';
 import { Jelas } from '../bersama/Jelas.tsx';
 import { Kode } from '../bersama/Kode.tsx';
 import { usePilihan, useSiaran } from '../bersama/pakai.ts';
-import { pembuatSprite, SPRITE } from '../bersama/sprite.ts';
+import { ambilSprite, SPRITE, type Sprite } from '../bersama/sprite.ts';
 import { TandaTim } from '../bersama/TandaTim.tsx';
 import { useTema, type Tema } from '../bersama/tema.ts';
 import { lapKini, lapTeks, STATUS, suasana, tulisGap } from '../bersama/tulis.ts';
@@ -54,7 +54,7 @@ const JUDUL: Record<JenisModel, [string, string, Istilah]> = {
 export function Klasemen({ ukuran, tinggi, tumbuh, alat, stint: stintLuar }: { /** Strategi ban menggantikan jalan jarak; tanpa ini klasemen punya pilihannya sendiri. */ stint?: boolean; ukuran: Ukuran; /** Tinggi baris; tanpa ini mengisi ruang. */ tinggi?: number; /** Isi yang tumbuh di bawah baris terpilih. */ tumbuh?: ReactNode; /** Pilihan tampilan di kepala. */ alat?: ReactNode }) {
   const s = useSiaran(), tema = useTema(), { pilih, ubah } = usePilihan(), wadah = useRef<HTMLDivElement>(null), kanvas = useRef<HTMLCanvasElement>(null), isi = useRef<HTMLDivElement>(null);
   const [T, setT] = useState(0), [B, setB] = useState(0), [terbuka, buka] = useState(false), [lr, setLr] = useState(false), [stintDalam, setStint] = useState(false), stint = stintLuar ?? stintDalam, [sprite, setSprite] = useState<Sprite | null>(null);
-  useEffect(() => { void pembuatSprite().then((f) => setSprite(() => f)); }, []);
+  useEffect(() => ambilSprite((f) => setSprite(() => f)), []);
   useEffect(() => { const o = new ResizeObserver(([e]) => setT(e!.contentRect.height)); o.observe(wadah.current!); return () => o.disconnect(); }, []);
   const m = useMemo(() => buatModel(s, pilih, lr, suasana(s.sesi).kunci === 'selesai'), [s, s.versi, pilih, lr]), n = Math.max(1, m.baris.length), rh = tinggi ?? Math.max(20, T / n), sel = m.baris.findIndex((b) => b.nomor === pilih);
   const buka2 = terbuka && !!tumbuh && sel >= 0, ruang = buka2 ? B : 0, kolom = KOLOM[m.jenis][ukuran], hp = ukuran === 'hp';
@@ -96,7 +96,6 @@ export function Tren({ t }: { t: number | null }) {
   return <span className="tren" data-dekat={t < 0 || undefined}><svg width="9" height="9" viewBox="0 0 9 9" aria-hidden><path d={t < 0 ? 'M9 4.5 4 0V3H0V6H4V9Z' : 'M0 4.5 5 0V3H9V6H5V9Z'} fill="currentColor" /></svg><span className="sr">{t < 0 ? 'mendekat' : 'menjauh'}</span>{Math.abs(t).toFixed(2)}</span>;
 }
 
-type Sprite = Awaited<ReturnType<typeof pembuatSprite>>;
 interface Susun { m: Model; tinggi: number; buka: number; pilih: string; sel: number }
 /** Jalur untuk angka sumbu, di atas baris pertama. Sama dengan --sumbu di CSS. */
 const SUMBU = 20;

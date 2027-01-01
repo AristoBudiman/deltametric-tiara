@@ -6,16 +6,15 @@ import { useEffect, useRef, useState } from 'react';
 import { jarakPenuh } from '../../../inti/cerita.ts';
 import { keluarPit, pitLoss } from '../../../inti/hitungan.ts';
 import { usePilihan, useSiaran } from '../bersama/pakai.ts';
-import { pembuatSprite, SPRITE } from '../bersama/sprite.ts';
+import { ambilSprite, SPRITE, type Sprite } from '../bersama/sprite.ts';
 import { useTema } from '../bersama/tema.ts';
 import { gapDetik, suasana, tulisGap } from '../bersama/tulis.ts';
 import { KOMPON, warnaTim } from '../bersama/warna.ts';
 
-type Sprite = Awaited<ReturnType<typeof pembuatSprite>>;
 const PJ = 36, LB = (PJ * SPRITE.t) / SPRITE.l, ATAS = 30, BAWAH = 52, PER_DETIK = 11;
 export function Jalan() {
   const s = useSiaran(), t = useTema(), { pilih, ubah } = usePilihan(), k = useRef<HTMLCanvasElement>(null), kena = useRef<{ x: number; y: number; m: string }[]>([]), [sprite, set] = useState<Sprite | null>(null), p = useRef(pilih); p.current = pilih;
-  useEffect(() => { void pembuatSprite().then((f) => set(() => f)); }, []);
+  useEffect(() => ambilSprite((f) => set(() => f)), []);
   const x = jarakPenuh(s.sesi, s.baris), dipilih = s.baris.find((b) => b.nomor === pilih), g = dipilih && gapDetik(dipilih), rugi = dipilih?.status === 'lintasan' && suasana(s.sesi).kunci !== 'selesai' ? pitLoss(s.sesi)?.detik ?? null : null;
   const box = rugi !== null && g != null ? { x: g + rugi, posisi: keluarPit(s.sesi, pilih, rugi)?.posisi } : null, seputaran = s.baris.flatMap((b) => gapDetik(b) ?? []), jauh = s.baris.filter((b) => b.gap.jenis === 'putaran' && b.status !== 'tersingkir'), maks = Math.max(30, ...seputaran, box?.x ?? 0);
   const tinggi = Math.round((ATAS + BAWAH + maks * PER_DETIK) / 20) * 20 + (jauh.length ? 60 : 0), isi = useRef({ x, box, jauh }); isi.current = { x, box, jauh };

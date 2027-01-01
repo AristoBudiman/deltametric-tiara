@@ -9,13 +9,12 @@ import { Kabar } from '../panel/Kabar.tsx';
 import { Kartu } from '../panel/Kartu.tsx';
 import { Klasemen } from '../panel/Klasemen.tsx';
 import { Lembar } from '../panel/Lembar.tsx';
-import { PanelMobil } from '../panel/Mobil.tsx';
 import { PanelPit, PanelRiwayat, PanelSektor, PanelStint, PanelTerbang } from '../panel/Rincian.tsx';
 import { Musim } from '../panel/Musim.tsx';
 import { Putaran } from '../panel/Putaran.tsx';
 import { Radio } from '../panel/Radio.tsx';
 import { Strategi } from '../panel/Strategi.tsx';
-import { PanelMaket } from './PanelMaket.tsx';
+import { PanelMaket, PanelMobil } from '../maket/malas.tsx';
 
 /** Klasemen memilih kolomnya dari lebar panelnya sendiri, bukan lebar layar. */
 function PanelKlasemen() {

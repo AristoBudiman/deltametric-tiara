@@ -12,7 +12,7 @@ import { useFavorit } from '../data/favorit.ts';
 import { muatMusim } from '../data/musim.ts';
 import { useSetelan } from '../data/setelan.ts';
 import { Garis, type Seri } from '../panel/Garis.tsx';
-import { Mobil3DDiam } from '../panel/Mobil.tsx';
+import { Mobil3DDiam } from '../maket/malas.tsx';
 
 export function Profil({ jenis, kunci, tahun: mintaTahun }: { jenis: 'pembalap' | 'tim'; kunci: string; tahun?: number }) {
   const kini = new Date().getFullYear(), [m, setM] = useState<Musim | null | undefined>(undefined), [rahasia] = useSetelan('tanpaSpoiler', false), [buka, setBuka] = useState(false), [gulir, setGulir] = useState(0), wadah = useRef<HTMLDivElement>(null);

@@ -13,8 +13,7 @@ export function useLayar(kueri: string): boolean {
   useEffect(() => { const m = matchMedia(kueri), f = () => set(m.matches); m.addEventListener('change', f); f(); return () => m.removeEventListener('change', f); }, [kueri]);
   return v;
 }
-/** Susunan satu tangan: HP tegak, HP mendatar, dan tablet tegak. */
-export const HP = '(max-width: 760px), (max-height: 500px), (max-width: 1100px) and (orientation: portrait)';
+export { HP } from './layar.ts';
 /** Pembalap yang sedang dipilih, dibagi antara daftar dan lintasan. */
 export const IsiPilihan = createContext<{ pilih: string; ubah: (m: string) => void }>({ pilih: '', ubah: () => {} });
 export const usePilihan = () => useContext(IsiPilihan);

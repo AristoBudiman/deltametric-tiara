@@ -15,7 +15,7 @@ import { Kartu } from '../panel/Kartu.tsx';
 import { Klasemen } from '../panel/Klasemen.tsx';
 import { ISI } from '../susunan/isi.tsx';
 import { IsiKamera } from '../susunan/kamera.ts';
-import { PanelMaket } from '../susunan/PanelMaket.tsx';
+import { PanelMaket } from '../maket/malas.tsx';
 import { AturHp, PilihSusunan } from '../susunan/Pilih.tsx';
 import { Ubin } from '../susunan/Ubin.tsx';
 import { Kemudi } from './Kemudi.tsx';

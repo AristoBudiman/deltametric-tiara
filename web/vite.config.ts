@@ -51,9 +51,22 @@ const rekamanUji: Plugin = {
 /** Nama dari aplikasi.json ke judul halaman. */
 const nama: Plugin = { name: 'nama', transformIndexHtml: (h) => h.replaceAll('%NAMA%', JSON.parse(readFileSync(akar('aplikasi.json'), 'utf8')).nama) };
 
+/** Versi web dibangun dengan `node alat/web/bangun.ts`, yang juga membuat data statisnya. */
+const WEB = process.env.SEKTOR_WEB === '1';
+const halamanWeb: Plugin = { name: 'halaman-web', transformIndexHtml: () => [
+  { tag: 'meta', attrs: { name: 'description', content: 'Live timing F1 dengan klasemen, strategi, dan lintasan 3D. Proyek penggemar yang tidak resmi.' }, injectTo: 'head' as const },
+  { tag: 'link', attrs: { rel: 'manifest', href: './aplikasi.webmanifest' }, injectTo: 'head' as const },
+  ...(process.env.SEKTOR_RELAY ? [{ tag: 'link', attrs: { rel: 'preconnect', href: process.env.SEKTOR_RELAY }, injectTo: 'head-prepend' as const }] : []),
+  // Diisi alat/web/bangun.ts: sesi beberapa hari ke depan, supaya live tidak menunggu kalender.
+  { tag: 'script', attrs: { type: 'application/json', id: 'sesi' }, children: '[]', injectTo: 'body-prepend' as const },
+] };
+
 export default defineConfig({
-  define: { 'import.meta.env.VITE_TANPA_DUKUNGAN': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN ?? '') },
-  base: './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji],
-  build: { outDir: akar('dist/web'), emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+  define: {
+    'import.meta.env.VITE_TANPA_DUKUNGAN': JSON.stringify(process.env.SEKTOR_TANPA_DUKUNGAN ?? ''),
+    'import.meta.env.VITE_WEB': JSON.stringify(WEB ? '1' : ''), 'import.meta.env.VITE_RELAY': JSON.stringify(process.env.SEKTOR_RELAY ?? ''),
+  },
+  base: './', root: akar('web'), publicDir: akar('aset'), plugins: [react(), nama, rekamanUji, ...(WEB ? [halamanWeb] : [])],
+  build: { outDir: akar(WEB ? 'dist/vercel' : 'dist/web'), emptyOutDir: true, chunkSizeWarningLimit: 1500 },
   server: { port: 5290, strictPort: true, fs: { allow: [akar('.')] } },
 });

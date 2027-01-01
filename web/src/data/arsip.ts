@@ -12,12 +12,12 @@ import { narasi, type Babak } from '../../../inti/narasi.ts';
 import { uraiBaris, type Pesan } from '../../../inti/pesan.ts';
 import { hasilResmi, muatMusim } from './musim.ts';
 import { muatSirkuit, Siaran } from './siaran.ts';
+import { alamat, buka, WEB } from './web.ts';
 
-const API = `${import.meta.env.BASE_URL}api/`;
 const jadwal = new Map<number, Promise<SesiKalender[]>>();
 export function muatJadwal(tahun: number): Promise<SesiKalender[]> {
   let p = jadwal.get(tahun);
-  if (!p) { p = fetch(`${API}jadwal/${tahun}`).then((r) => { if (!r.ok) throw new Error('Jadwal belum bisa diambil.'); return r.json() as Promise<SesiKalender[]>; }); p.catch(() => jadwal.delete(tahun)); jadwal.set(tahun, p); }
+  if (!p) { p = fetch(alamat(`jadwal/${tahun}`)).then((r) => { if (!r.ok) throw new Error('Jadwal belum bisa diambil.'); return r.json() as Promise<SesiKalender[]>; }); p.catch(() => jadwal.delete(tahun)); jadwal.set(tahun, p); }
   return p;
 }
 /** Musim lalu, musim ini, dan berikutnya. `null` selama dimuat. */
@@ -29,13 +29,13 @@ export function useJadwal(): { sesi: SesiKalender[] | null; galat: boolean; ulan
 const pesanSesi = new Map<number, Promise<Pesan[]>>();
 export function muatPesan(kunci: number): Promise<Pesan[]> {
   let p = pesanSesi.get(kunci);
-  if (!p) { p = fetch(`${API}replay/${kunci}`).then(async (r) => { if (!r.ok) throw new Error(r.status === 404 ? 'OpenF1 belum punya data sesi ini. Biasanya terisi beberapa jam sesudah sesi selesai.' : 'OpenF1 tidak bisa dihubungi, dan sesi ini belum tersimpan di laptop.'); return (await r.text()).split('\n').flatMap((l) => uraiBaris(l) ?? []); }); p.catch(() => pesanSesi.delete(kunci)); if (pesanSesi.size > 2) pesanSesi.delete(pesanSesi.keys().next().value!); pesanSesi.set(kunci, p); }
+  if (!p) { p = fetch(alamat(`replay/${kunci}`)).then(async (r) => { if (WEB && !r.ok) throw new Error('Versi web menyimpan beberapa balapan terakhir saja. Sesi lain bisa diputar di aplikasi Windows.'); if (!r.ok) throw new Error(r.status === 404 ? 'OpenF1 belum punya data sesi ini. Biasanya terisi beberapa jam sesudah sesi selesai.' : 'OpenF1 tidak bisa dihubungi, dan sesi ini belum tersimpan di laptop.'); return new TextDecoder().decode(await buka(r)).split('\n').flatMap((l) => uraiBaris(l) ?? []); }); p.catch(() => pesanSesi.delete(kunci)); if (pesanSesi.size > 2) pesanSesi.delete(pesanSesi.keys().next().value!); pesanSesi.set(kunci, p); }
   return p;
 }
 export const muatReplay = async (kunci: number): Promise<Siaran> => { const s = await Siaran.dari(await muatPesan(kunci), muatSirkuit); void susulkanJejak(kunci, s); return s; };
 /** Klasemen diputar lebih dulu; GPS menyusul, lalu telemetri. Unduhan pertamanya bisa sampai satu menit. */
 async function susulkanJejak(kunci: number, s: Siaran): Promise<void> {
-  const ambil = async (j: string) => { const r = await fetch(`${API}jejak/${kunci}/${j}`); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); };
+  const ambil = async (j: string) => { const r = await fetch(alamat(`jejak/${kunci}/${j}`)); if (!r.ok) throw new Error(String(r.status)); return buka(r); };
   try { s.pasangJejak({ gps: JejakGps.buka(await ambil('gps')) }); s.pasangJejak({ telemetri: JejakTelemetri.buka(await ambil('telemetri')) }); } catch { s.pasangJejak({ gagal: true }); }
 }
 

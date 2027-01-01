@@ -5,9 +5,10 @@ import { jenisSesi } from '../../../inti/klasemen.ts';
 import { belumMulai, lapKini, suasana } from '../bersama/tulis.ts';
 import type { Sesi } from '../../../inti/sesi.ts';
 import type { Siaran } from './siaran.ts';
+import { alamat } from './web.ts';
 
 const simpan = new Map<number, Promise<Musim | null>>();
-export const muatMusim = (tahun: number) => { let p = simpan.get(tahun); if (!p) simpan.set(tahun, (p = fetch(`${import.meta.env.BASE_URL}api/musim/${tahun}`).then((r) => (r.ok ? r.json() as Promise<Musim> : null)).catch(() => null))); return p; };
+export const muatMusim = (tahun: number) => { let p = simpan.get(tahun); if (!p) simpan.set(tahun, (p = fetch(alamat(`musim/${tahun}`)).then((r) => (r.ok ? r.json() as Promise<Musim> : null)).catch(() => null))); return p; };
 
 /** Putaran di musim yang memuat sesi ini. Race ada di hari kalendernya, sesi lain sampai tiga hari sebelumnya. */
 function putaranSesi(m: Musim, s: Sesi) { const hari = Date.parse(String(s.topik.SessionInfo?.StartDate ?? '').slice(0, 10)); return m.kalender.find((x) => { const d = (Date.parse(x.tanggal) - hari) / 86_400_000; return d >= 0 && d <= 3; }) ?? null; }

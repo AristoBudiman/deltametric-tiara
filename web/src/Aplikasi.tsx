@@ -6,9 +6,11 @@ import { ke, useRute } from './bersama/rute.ts';
 import { sambungkanTema } from './bersama/pindah.ts';
 import { IsiTema } from './bersama/tema.ts';
 import { suasana } from './bersama/tulis.ts';
-import { muatReplay } from './data/arsip.ts';
+import { muatJadwal, muatReplay } from './data/arsip.ts';
 import { useFavorit } from './data/favorit.ts';
 import { ikutiLive, type Kabar } from './data/live.ts';
+import { ikutiLiveWeb } from './data/live-web.ts';
+import { RELAY, WEB } from './data/web.ts';
 import { jagaNyala } from './data/nyala.ts';
 import { tulis, useSetelan } from './data/setelan.ts';
 import { muatRekaman, type Siaran } from './data/siaran.ts';
@@ -30,11 +32,11 @@ export function Aplikasi() {
   const [kunciTema] = useSetelan('tema', TEMA_BAWAAN), tema = useMemo(() => hitungTema(kueri.get('tema') ?? kunciTema, malam), [kunciTema, malam]);
   useLayoutEffect(() => { const e = document.documentElement; e.dataset.malam = String(malam); e.style.colorScheme = malam ? 'dark' : 'light'; for (const [k, v] of Object.entries(variabel(tema))) e.style.setProperty(k, v); document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema.dasar); }, [tema]);
   // Sambungan ke laptop dibuka sekali untuk semua layar, jadi sesi yang baru dimulai langsung ketahuan di mana pun penonton berada.
-  useEffect(() => (import.meta.env.DEV ? undefined : ikutiLive(set)), []);
-  useEffect(() => { void fetch(`${import.meta.env.BASE_URL}api/keadaan`).then((r) => r.json()).then((x: { hp: boolean }) => setLaptop(!x.hp)).catch(() => {}); }, []);
+  useEffect(() => (WEB ? (RELAY ? ikutiLiveWeb(set, () => muatJadwal(new Date().getFullYear())) : undefined) : import.meta.env.DEV ? undefined : ikutiLive(set)), []);
+  useEffect(() => { if (!WEB) void fetch(`${import.meta.env.BASE_URL}api/keadaan`).then((r) => r.json()).then((x: { hp: boolean }) => setLaptop(!x.hp)).catch(() => {}); }, []);
   const [nyala] = useSetelan('nyala', false); useEffect(() => { jagaNyala(nyala); }, [nyala]);
-  const tukar = () => { localStorage.setItem('malam', String(!malam)); sambungkanTema(() => setMalam(!malam)); }, [tempat, nilai, tahun] = rute, [kenal] = useSetelan('kenal', false), [laptop, setLaptop] = useState(true), live = masihLive(k.siaran);
-  let isi: ReactNode; const luar = (t: string, x: ReactNode) => <Kerangka tempat={t} live={live} malam={malam} tukar={tukar}>{x}</Kerangka>;
+  const tukar = () => { localStorage.setItem('malam', String(!malam)); sambungkanTema(() => setMalam(!malam)); }, [tempat, nilai, tahun] = rute, [kenal] = useSetelan('kenal', false), [laptop, setLaptop] = useState(!WEB), live = masihLive(k.siaran);
+  let isi: ReactNode; const luar = (t: string, x: ReactNode) => <Kerangka tempat={t} live={live} aktif={k.aktif ?? null} malam={malam} tukar={tukar}>{x}</Kerangka>;
   if (UJI && !tempat) isi = <Putar key="uji" muat={() => muatRekaman(kueri.has('rekaman') ? { nama: kueri.get('rekaman')! } : { uji: kueri.get('uji') ?? '' })} menit={Number(kueri.get('menit') ?? 37)} malam={malam} tukar={tukar} />;
   else if (tempat === 'replay' && nilai) isi = <Putar key={`r${nilai}`} muat={() => muatReplay(Number(nilai))} malam={malam} tukar={tukar} />;
   else if (tempat === 'rekaman' && nilai) isi = <Putar key={`k${nilai}`} muat={() => muatRekaman({ nama: nilai })} malam={malam} tukar={tukar} />;
@@ -43,8 +45,8 @@ export function Aplikasi() {
   else if ((tempat === 'pembalap' || tempat === 'tim') && nilai) isi = luar('musim', <Profil key={`${tempat}${nilai}${tahun ?? ''}`} jenis={tempat} kunci={nilai} {...(tahun ? { tahun: Number(tahun) } : {})} />);
   else if (tempat === 'atur') isi = luar('atur', <Atur />);
   else if (tempat === 'balapan' && nilai) isi = luar('terakhir', <Terakhir kunci={Number(nilai)} />);
-  else if (k.siaran && (tempat === 'live' || (!tempat && live))) isi = <Sesi key={k.siaran.pemutar.mulai} siaran={k.siaran} kabar={k} malam={malam} tukar={tukar} />;
-  else if (tempat === 'kenalan' || (!tempat && !kenal)) isi = <Kenalan laptop={laptop} selesai={() => { tulis('kenal', true); if (tempat) location.hash = '#/'; }} />;
+  else if (k.siaran && (tempat === 'live' || (!tempat && live))) isi = <Sesi key={WEB ? k.siaran.sesi.kunci : k.siaran.pemutar.mulai} siaran={k.siaran} kabar={k} malam={malam} tukar={tukar} />;
+  else if (tempat === 'kenalan' || (!tempat && !kenal && !WEB)) isi = <Kenalan laptop={laptop} selesai={() => { tulis('kenal', true); if (tempat) location.hash = '#/'; }} />;
   else isi = luar('terakhir', <Terakhir />);
   return <IsiTema value={tema}><Tahan key={`${tempat}${nilai ?? ''}`} nama="Layar ini">{isi}</Tahan></IsiTema>;
 }
@@ -54,7 +56,7 @@ function Putar({ muat, menit = 0, malam, tukar }: { muat: () => Promise<Siaran>;
   const [s, set] = useState<Siaran | null>(null), [galat, setGalat] = useState('');
   useEffect(() => { let hidup = true; muat().then((x) => { if (!hidup) return; x.lompat(x.pemutar.mulai + menit * 60_000); x.pemutar.kecepatan = Number(kueri.get('laju') ?? 1); set(x); }, (e) => { if (hidup) setGalat(String(e?.message ?? e)); }); return () => { hidup = false; }; }, []);
   if (galat) return <div className="tunggu"><p>Sesi tidak bisa dibuka. {galat}</p><p><a href={ke('jadwal')}>Pilih sesi lain</a></p></div>;
-  return s ? <Sesi siaran={s} malam={malam} tukar={tukar} /> : <p className="tunggu" role="status">Membuka sesi. Yang belum pernah dibuka diunduh dulu dari OpenF1, sampai setengah menit.</p>;
+  return s ? <Sesi siaran={s} malam={malam} tukar={tukar} /> : <p className="tunggu" role="status">{WEB ? 'Membuka sesi.' : 'Membuka sesi. Yang belum pernah dibuka diunduh dulu dari OpenF1, sampai setengah menit.'}</p>;
 }
 function Sesi({ siaran, kabar, malam, tukar }: { siaran: Siaran; kabar?: Kabar; malam: boolean; tukar: () => void }) {
   const siap = useRef(false); if (!siap.current) { siap.current = true; siaran.maju(0); }
