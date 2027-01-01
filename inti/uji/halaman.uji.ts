@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { barisHasil, berkasHalaman, kalimatMenang, namaAcara, namaGP, namaPekan, setempat, siput, susunBalapan, tanggalSaja, wib } from '../halaman.ts';
 import { keKalender } from '../jadwal.ts';
-import { susunHalaman } from '../../alat/web/halaman.ts';
+import { penghitung, susunHalaman } from '../../alat/web/halaman.ts';
 import { bahanMusim } from './bantu.ts';
 
 const sesi = (o: object = {}) => keKalender({ session_key: 1, meeting_key: 9, session_type: 'Race', session_name: 'Race', date_start: '2027-03-07T14:00:00+00:00', date_end: '2027-03-07T16:00:00+00:00', circuit_key: 70, circuit_short_name: 'Yas Marina', location: 'Yas Marina', gmt_offset: '04:00:00', ...o });
@@ -32,4 +32,10 @@ it('halaman hanya dibuat untuk balapan yang sudah punya hasil, dan semuanya berb
   const m = bahanMusim(2026), b = susunBalapan(2026, [{ round: '1', raceName: 'Australian Grand Prix', date: '2026-03-08', Circuit: {}, Results: [baris(1, 'VER'), baris(2, 'PIA')] }], []), depan = sesi(), h = susunHalaman({ kini: Date.parse('2027-01-01'), jadwal: [depan], musim: [m], balapan: b, replay: [] }, 'https://contoh.test'), buka = h.filter((x) => x.terbuka);
   expect(buka.map((x) => x.h.jalur)).toEqual(['/', '/live', '/jadwal', '/klasemen', '/balapan/2026/australia']); expect(new Set(h.map((x) => x.h.jalur)).size).toBe(h.length); expect(new Set(buka.map((x) => x.h.judul)).size).toBe(buka.length);
   expect(buka[2]!.h.judul).toContain('Jadwal F1 2027'); expect(buka[4]!.ubah).toBe('2026-03-08'); expect(buka[2]!.ubah).toBeUndefined();
+});
+it('penghitung kunjungan memakai alamat dari Vercel, dan hanya yang dari situs sendiri', () => {
+  const umum = { skrip: '/_vercel/insights/script.js' }, isi = (analytics: object) => ({ VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG: JSON.stringify({ analytics }) });
+  expect(penghitung({})).toEqual(umum); expect(penghitung({ VERCEL_OBSERVABILITY_CLIENT_CONFIG: 'rusak' })).toEqual(umum); expect(penghitung({ VERCEL_OBSERVABILITY_CLIENT_CONFIG: 'null' })).toEqual(umum);
+  expect(penghitung(isi({ scriptSrc: 'a1b2/script.js', viewEndpoint: '/a1b2/view', eventEndpoint: 'a1b2/event' }))).toEqual({ skrip: '/a1b2/script.js', 'view-endpoint': '/a1b2/view', 'event-endpoint': '/a1b2/event' });
+  expect(penghitung(isi({ scriptSrc: 'https://lain.example/s.js', viewEndpoint: 'https://lain.example/view' }))).toEqual(umum); expect(penghitung(isi({ scriptSrc: '//lain.example/s.js' }))).toEqual(umum);
 });

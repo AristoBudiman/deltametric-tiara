@@ -15,7 +15,7 @@ import type { Halaman } from '../../inti/halaman.ts';
 import type { Musim } from '../../inti/musim.ts';
 import { Arsip } from '../../server/arsip.ts';
 import { pengunduh } from '../../server/unduh.ts';
-import { ambilBalapan, susunHalaman, tulisHalaman } from './halaman.ts';
+import { ambilBalapan, penghitung, susunHalaman, tulisHalaman } from './halaman.ts';
 
 const akar = resolve(import.meta.dirname, '../..'), KE = join(akar, 'dist/vercel'), DATA = join(KE, 'data'), merek = JSON.parse(readFileSync(join(akar, 'aplikasi.json'), 'utf8')) as { nama: string; pendek: string; situs: string; kodeGoogle?: string; dukung?: string };
 const banyak = Number(process.argv.find((x) => x.startsWith('--replay='))?.slice(9) ?? 3), HARI = 86_400_000, kini = Date.now();
@@ -51,7 +51,7 @@ const dekat = semua.filter((s) => s.akhir > kini - 3 * HARI && s.mulai < kini + 
 const pencetak = await vite.createServer({ configFile: join(akar, 'web/vite.config.ts'), logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } });
 try {
   const alat = await pencetak.ssrLoadModule('/src/web/cetak.tsx') as { cetak(h: Halaman, kini: number): string; warna(): string };
-  const jadiHalaman = susunHalaman({ kini, jadwal: semua, musim, balapan, replay: jadi }, situs), terbuka = tulisHalaman(KE, akar, jadiHalaman, alat, dekat, kini, { situs, kodeGoogle: merek.kodeGoogle ?? '', dukung: process.env.SEKTOR_TANPA_DUKUNGAN === '1' ? '' : merek.dukung ?? '' });
+  const jadiHalaman = susunHalaman({ kini, jadwal: semua, musim, balapan, replay: jadi }, situs), terbuka = tulisHalaman(KE, akar, jadiHalaman, alat, dekat, kini, { situs, kodeGoogle: merek.kodeGoogle ?? '', dukung: process.env.SEKTOR_TANPA_DUKUNGAN === '1' ? '' : merek.dukung ?? '', hitung: penghitung(process.env) });
   console.log(`${jadiHalaman.length + 2} halaman, ${terbuka.length} di sitemap`);
 } finally { await pencetak.close(); }
 writeFileSync(join(KE, 'aplikasi.webmanifest'), JSON.stringify({ name: merek.nama, short_name: merek.pendek, lang: 'id', start_url: '/', scope: '/', display: 'standalone', background_color: '#15171c', theme_color: '#15171c', icons: [{ src: '/merek/ikon.png', sizes: '512x512', type: 'image/png' }, { src: '/merek/ikon-kecil.svg', sizes: 'any', type: 'image/svg+xml' }] }));

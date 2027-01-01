@@ -38,7 +38,7 @@ try {
 
   // 2. Di peramban
   const b = await chromium.launch({ channel: existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? 'chrome' : 'msedge', headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), galat: string[] = [];
-  const buka = async (hp: boolean, o: object = {}) => { const c = await b.newContext({ ...(hp ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), ...o }), p = await c.newPage(); p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/404|INTERNET_DISCONNECTED/.test(m.text())) galat.push(m.text()); }); return { c, p }; };
+  const buka = async (hp: boolean, o: object = {}) => { const c = await b.newContext({ ...(hp ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), ...o }), p = await c.newPage(); p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/404|INTERNET_DISCONNECTED|_vercel/.test(m.text())) galat.push(m.text()); }); return { c, p }; };
   const jalur = alamat.map((u) => u.slice(situs.length)), balap = jalur.filter((j) => j.startsWith('/balapan/')).at(-1)!, PILIH = ['/', '/live', '/jadwal', '/klasemen', balap];
   await Promise.all([true, false].map(async (hp) => {
     const beda: string[] = [], geser: string[] = [];

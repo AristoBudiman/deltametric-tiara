@@ -52,6 +52,12 @@ node alat/web/uji-halaman.ts
 
 Perintah itu memeriksa hasil bangunnya: isi tanpa JavaScript, judul, sitemap, tautan, 404, dan apakah layarnya melompat saat aplikasinya mengambil alih.
 
+Kunjungan halaman di versi web dihitung dengan [Vercel Web Analytics](https://vercel.com/docs/analytics), lewat `alat/web/hitung.js`: tanpa cookie, tanpa kejadian khusus, dan isi sesudah tanda tanya di alamatnya dibuang sebelum dikirim. Aplikasi Windows tidak memuatnya. Membuka `/?jangan-hitung=1` mengecualikan sebuah browser, dan `/?jangan-hitung=0` membatalkannya.
+
+```powershell
+node alat/web/uji-hitung.ts
+```
+
 Relay ada di `relay/`, satu Durable Object yang menyambung sekali ke F1 dan membagikannya ke semua penonton. `LIVE_AKTIF` di `relay/wrangler.jsonc` mati secara bawaan.
 
 ```powershell

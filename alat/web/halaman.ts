@@ -60,7 +60,15 @@ export function susunHalaman(b: Bahan, situs: string): Jadi[] {
 }
 
 const aman = (x: string) => x.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;'), json = (x: unknown) => JSON.stringify(x).replaceAll('<', '\\u003c');
-export interface Pengaturan { situs: string; kodeGoogle: string; dukung: string }
+export interface Pengaturan { situs: string; kodeGoogle: string; dukung: string; /** Dari `penghitung()`. */ hitung: Record<string, string> }
+/** Alamat skrip Vercel Web Analytics dan tujuan kirimannya. Vercel memberi alamat khusus proyeknya saat membangun; tanpa itu dipakai alamat umumnya. Yang bukan dari situs sendiri ditolak, karena CSP juga menolaknya. */
+export function penghitung(env: Record<string, string | undefined>): Record<string, string> {
+  const teks = Object.entries(env).find(([k, v]) => k.endsWith('VERCEL_OBSERVABILITY_CLIENT_CONFIG') && v)?.[1]; let a: Record<string, unknown> = {};
+  try { a = JSON.parse(teks ?? '{}')?.analytics ?? {}; } catch { /* bentuknya tidak dikenal */ }
+  const lokal = (x: unknown) => { const u = typeof x === 'string' && x ? (/^(https?:|\/)/.test(x) ? x : `/${x}`) : ''; return /^\/(?!\/)/.test(u) ? u : ''; }, skrip = lokal(a.scriptSrc), hasil: Record<string, string> = { skrip: skrip || '/_vercel/insights/script.js' };
+  if (skrip) for (const k of ['viewEndpoint', 'eventEndpoint', 'sessionEndpoint']) { const u = lokal(a[k]); if (u) hasil[k.replace('E', '-e')] = u; }
+  return hasil;
+}
 /** Kepala bersama untuk satu alamat. */
 function kepala(x: { judul: string; deskripsi: string; jalur: string; terbuka: boolean; data?: object[]; bahasa?: 'id' | 'en' }, p: Pengaturan): string {
   const u = p.situs + (x.jalur === '/' ? '/' : x.jalur), meta = (n: string, v: string, k = 'name') => `<meta ${k}="${n}" content="${aman(v)}">`, dua = ['/', '/en'].includes(x.jalur);
@@ -75,15 +83,18 @@ export function tulisHalaman(ke: string, akar: string, jadi: readonly Jadi[], al
   const pola = readFileSync(join(ke, 'index.html'), 'utf8'), awal = readFileSync(join(akar, 'alat/web/awal.js')), nama = `assets/awal-${createHash('sha256').update(awal).digest('hex').slice(0, 8)}.js`, tulis = (j: string, isi: string) => { const f = join(ke, j); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, isi); };
   writeFileSync(join(ke, nama), awal); copyFileSync(join(akar, 'alat/web/pratinjau.jpg'), join(ke, 'merek/pratinjau.jpg'));
   const gaya = `<style>${alat.warna()}</style>`, css = /<link rel="stylesheet"[^>]*>/.exec(pola)?.[0]; if (!css) throw new Error('Gaya halaman tidak ditemukan di hasil vite');
+  // Penghitung kunjungan, di halaman aplikasi dan /en. Halaman 404 tidak dihitung.
+  const hitung = readFileSync(join(akar, 'alat/web/hitung.js')), namaHitung = `assets/hitung-${createHash('sha256').update(hitung).digest('hex').slice(0, 8)}.js`; writeFileSync(join(ke, namaHitung), hitung);
+  const tagHitung = `<script defer src="/${namaHitung}"${Object.entries(p.hitung).map(([k, v]) => ` data-${k}="${aman(v)}"`).join('')}></script>`;
   const berkas = (j: string) => `${j === '/' ? 'index' : j.slice(1)}.html`, tanpaJudul = pola.replace(/<title>[\s\S]*?<\/title>/, '%KEPALA%').replace('<head>', `<head>\n  ${gaya}<script src="/${nama}"></script>`);
   if (!tanpaJudul.includes('%KEPALA%') || !tanpaJudul.includes('<div id="akar"></div>')) throw new Error('Bentuk halaman dari vite berubah');
   for (const x of jadi) {
     const isi = json(x.h), tubuh = alat.cetak(x.h, kini);
-    tulis(berkas(x.h.jalur), tanpaJudul.replace('%KEPALA%', () => `${kepala({ ...x, judul: x.h.judul, jalur: x.h.jalur }, p)}\n  <link rel="manifest" href="/aplikasi.webmanifest">`).replace(/(<script type="application\/json" id="sesi">)[\s\S]*?(<\/script>)/, (_, a: string, b: string) => `${a}${json(dekat)}${b}<script type="application/json" id="halaman">${isi}${b}`).replace('<div id="akar"></div>', () => `<div id="akar">${tubuh}</div>`));
+    tulis(berkas(x.h.jalur), tanpaJudul.replace('%KEPALA%', () => `${kepala({ ...x, judul: x.h.judul, jalur: x.h.jalur }, p)}\n  <link rel="manifest" href="/aplikasi.webmanifest">\n  ${tagHitung}`).replace(/(<script type="application\/json" id="sesi">)[\s\S]*?(<\/script>)/, (_, a: string, b: string) => `${a}${json(dekat)}${b}<script type="application/json" id="halaman">${isi}${b}`).replace('<div id="akar"></div>', () => `<div id="akar">${tubuh}</div>`));
     if (x.terbuka) writeFileSync(join(ke, 'data', `${berkasHalaman(x.h.jalur)}.json`), JSON.stringify(x.h));
   }
   // Dua halaman tanpa aplikasi: penjelasan berbahasa Inggris, dan alamat yang tidak ada.
-  const diam = (bahasa: 'id' | 'en', k: string, isi: string) => `<!doctype html>\n<html lang="${bahasa}">\n<head>\n  ${gaya}<script src="/${nama}"></script>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n  <link rel="icon" type="image/svg+xml" href="/merek/ikon-kecil.svg">\n  ${k}\n  ${css}\n</head>\n<body><div id="akar"><main class="layar luar pc"><header class="kepala luar-kepala"><a class="ke-depan" href="/"><span class="tanda-nama"><span><b>Delta</b>Metric</span></span></a></header><div class="luar-isi"><div class="cerita gulir web-isi web-diam">${isi}</div></div></main></div></body>\n</html>\n`;
+  const diam = (bahasa: 'id' | 'en', k: string, isi: string) => `<!doctype html>\n<html lang="${bahasa}">\n<head>\n  ${gaya}<script src="/${nama}"></script>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n  <link rel="icon" type="image/svg+xml" href="/merek/ikon-kecil.svg">\n  ${k}\n  ${css}${bahasa === 'en' ? `\n  ${tagHitung}` : ''}\n</head>\n<body><div id="akar"><main class="layar luar pc"><header class="kepala luar-kepala"><a class="ke-depan" href="/"><span class="tanda-nama"><span><b>Delta</b>Metric</span></span></a></header><div class="luar-isi"><div class="cerita gulir web-isi web-diam">${isi}</div></div></main></div></body>\n</html>\n`;
   const inggris = readFileSync(join(akar, 'alat/web/en.html'), 'utf8').replaceAll('%DUKUNG%', p.dukung ? `<p>DeltaMetric is free. If it helps you, you can <a href="${aman(p.dukung)}" target="_blank" rel="noreferrer">buy the maker a coffee</a>.</p>` : '');
   tulis('en.html', diam('en', kepala({ judul: 'DeltaMetric: free F1 live timing in your browser', deskripsi: 'DeltaMetric is a free, unofficial F1 live timing viewer with real gaps, tyre strategy and a 3D track map. The interface is in Indonesian.', jalur: '/en', terbuka: true, bahasa: 'en' }, p), inggris));
   tulis('404.html', diam('id', kepala({ judul: judul('Halaman tidak ditemukan'), deskripsi: '', jalur: '/404', terbuka: false }, p), '<section class="cerita-buka"><h1>Halaman ini tidak ada</h1><p class="cerita-menang">Mungkin alamatnya salah ketik, atau putar ulangnya sudah diganti balapan yang lebih baru.</p><ul class="web-daftar"><li><a href="/">Halaman depan</a></li><li><a href="/jadwal">Jadwal F1</a></li><li><a href="/klasemen">Klasemen dan hasil semua balapan</a></li></ul></section>'));
