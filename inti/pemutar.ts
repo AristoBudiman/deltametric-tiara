@@ -42,6 +42,13 @@ export class Pemutar {
     }
   }
 
+  /** Riwayat lengkap menggantikan keadaan ringkas. Jam layar tidak berubah; yang dibangun ulang hanya isinya. */
+  ganti(pesan: readonly Pesan[]): void {
+    this.pesan.length = 0; this.#jam.length = 0; let j = Math.min(...pesan.slice(0, 50).map(waktuPesan));
+    for (const p of pesan) { if (p.jenis === 'ubah') j = Math.max(j, p.waktu); this.pesan.push(p); this.#jam.push(j); }
+    this.sesi = new Sesi(); this.#berikut = 0; this.#ulang?.(); this.#majuKe(this.posisi);
+  }
+
   get mulai(): number { return this.#jam[0]!; }
   get akhir(): number { return this.#jam[this.#jam.length - 1]!; }
 

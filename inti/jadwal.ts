@@ -3,8 +3,8 @@ export interface SesiJadwal { mulai: number; akhir: number }
 /** Data biasanya mulai mengalir sekitar setengah jam sebelumnya, dan sesi bisa molor jauh karena red flag. */
 const SEBELUM = 30 * 60_000, SESUDAH = 90 * 60_000;
 
-export function sesiSekitar<T extends SesiJadwal>(jadwal: readonly T[], kini: number): T | null {
-  return [...jadwal].sort((a, b) => a.mulai - b.mulai).findLast((s) => kini >= s.mulai - SEBELUM && kini <= s.akhir + SESUDAH) ?? null;
+export function sesiSekitar<T extends SesiJadwal>(jadwal: readonly T[], kini: number, sebelum = SEBELUM, sesudah = SESUDAH): T | null {
+  return [...jadwal].sort((a, b) => a.mulai - b.mulai).findLast((s) => kini >= s.mulai - sebelum && kini <= s.akhir + sesudah) ?? null;
 }
 export function sesiBerikut<T extends SesiJadwal>(jadwal: readonly T[], kini: number): T | null {
   return [...jadwal].sort((a, b) => a.mulai - b.mulai).find((s) => s.mulai > kini) ?? null;

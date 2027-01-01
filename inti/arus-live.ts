@@ -41,6 +41,8 @@ export class PenjahitLive {
     if (!b) { this.#antre = [{ rangkaian, dari, baris }]; this.rangkaian = null; return null; }
     return b.flatMap((x) => uraiBaris(x) ?? []);
   }
+  /** Keadaan terkini sudah digabung sampai baris ke-`jumlah`; yang dari soket dilanjutkan dari situ. */
+  potret(rangkaian: number, jumlah: number): void { this.rangkaian = rangkaian; this.#jumlah = jumlah; this.#antre = []; }
   /** Soket baru saja tersambung lagi: cocokkah hitungan kita? */
   cocok(rangkaian: number, jumlah: number): boolean { return rangkaian === this.rangkaian && jumlah === this.#jumlah; }
   putus(): void { this.#antre = []; }

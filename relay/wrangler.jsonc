@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deltametric-relay",
+  "main": "src/utama.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "PEMANCAR", "class_name": "Pemancar" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pemancar"] }],
+  // Tiap lima menit: perlukah tersambung ke F1? Sekali sehari: bangun ulang data statis web.
+  "triggers": { "crons": ["*/5 * * * *", "17 5 * * *"] },
+  "vars": {
+    // Saklar utama. "1" menyalakan live; selain itu relay tidak pernah menghubungi F1.
+    "LIVE_AKTIF": "0",
+    // Alamat web yang boleh memakai relay ini, dipisah koma. Yang pertama juga tempat mengambil jadwal.
+    "ASAL": "https://GANTI-ALAMAT-WEB.vercel.app",
+    "MAKS_PENONTON": "1000"
+  }
+  // Rahasia, dipasang dengan `npx wrangler secret put NAMA`: DEPLOY_HOOK (alamat deploy hook Vercel), KUNCI_UJI (untuk uji-f1.ts).
+}

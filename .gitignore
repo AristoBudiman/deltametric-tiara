@@ -20,3 +20,8 @@ dist/
 .impeccable/
 CLAUDE.md
 AGENTS.md
+
+# Relay Cloudflare
+.wrangler/
+.dev.vars
+.vercel/

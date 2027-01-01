@@ -1,0 +1,14 @@
+{
+  "name": "deltametric-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tipe": "tsc -p .",
+    "dev": "wrangler dev",
+    "terbit": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "wrangler": "^4.177.0"
+  }
+}
